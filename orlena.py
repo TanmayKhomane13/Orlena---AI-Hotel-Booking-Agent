@@ -1,5 +1,6 @@
 # ------ 1. Imports --------------------
 import os
+import traceback
 import torch
 from transformers import (
     AutoTokenizer,
@@ -68,8 +69,17 @@ def handle_message(message: str):
     """
     Main entry point for ORLENA.
     """
+    try:
+        if not isinstance(message, str) or not message.strip():
+            raise ValueError("Message cannot be empty.")
+        classification = classify_intent(message)
+        intent = classification['intent']
 
-    classification = classify_intent(message)
-    intent = classification['intent']
+        yield intent
 
-    yield intent
+    except Exception:
+        traceback.print_exc()
+        yield (
+            "I couldn't process your request. "
+            "Try again."
+        )
