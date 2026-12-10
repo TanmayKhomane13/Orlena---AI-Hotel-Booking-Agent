@@ -2,28 +2,20 @@ import gradio as gr
 from orlena import handle_message
 
 def respond(message, history):
-    yield [
-        gr.ChatMessage(
-            role = "assistant",
-            content = "Classifying User Intent....",
-            metadata = {
-                "title": "Intent Classification",
-                "status": "pending"
-            }
-        )
-    ]
-
-    for intent in handle_message(message):
-        yield [
-            gr.ChatMessage(
+    for event in handle_message(message):
+        
+        if event["type"] == "intent":
+            yield gr.ChatMessage(
                 role = "assistant",
-                content = f"Detected Intent: **{intent}**",
+                content = f"Detected Intent: **{event['content']}**",
                 metadata = {
-                    "title": "Intent Classification",
+                    "title": "Classifying Intent...",
                     "status": "done"
                 }
             )
-        ]
+
+        elif event["type"] == "response":
+            yield event["content"]
 
 demo = gr.ChatInterface(
     fn = respond,
