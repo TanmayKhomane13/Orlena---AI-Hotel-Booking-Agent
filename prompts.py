@@ -66,13 +66,7 @@ Expected format for a direct answer:
     "tool": null,
     "answer": "Your response"
 }}
-
-User Query:
-{user_query}
-
-JSON Response:
 """
-
 
 TOOL_SELECTION_PROMPT_TEMPLATE = PromptTemplate.from_template(TOOL_SELECTION_PROMPT)
 # ---------------------------------------------------------

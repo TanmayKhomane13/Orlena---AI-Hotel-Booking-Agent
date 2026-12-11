@@ -1,5 +1,6 @@
 # ------ 1. Imports --------------------
 import os
+import json
 import traceback
 
 import torch
@@ -11,11 +12,15 @@ from transformers import (
 )
 from peft import PeftModel
 
+from langchain_core.tools import tool
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 
+from database import get_connection
+
 from prompts import (
-    RAG_PROMPT_TEMPLATE
+    RAG_PROMPT_TEMPLATE,
+    TOOL_SELECTION_PROMPT_TEMPLATE
 )
 # --------------------------------------
 
@@ -145,6 +150,154 @@ def generate_rag_answer(question: str) -> str:
     return answer
 # -----------------------------------------
 
+# ========== TOOLS ========================
+@tool
+def search_hotels(
+    hotel_name: str = None,
+    location: str = None,
+    star_rating: int = None
+):
+    """
+    Search for hotels using hotel name, location, or star rating.
+
+    All filters are optional. Multiple filters can be combined.
+    Returns matching hotel details.
+    """
+
+    query = """
+        SELECT hotel_id, hotel_name, location, star_rating
+        FROM hotels
+    """
+
+    conditions = []
+    params = []
+
+    if hotel_name:
+        conditions.append("hotel_name LIKE ?")
+        params.append(f"%{hotel_name}%")
+
+    if location:
+        conditions.append("location LIKE ?")
+        params.append(f"%{location}%")
+
+    if star_rating is not None:
+        if not 1 <= star_rating <= 5:
+            return {"error": "Star rating must be between 1 and 5."}
+
+        conditions.append("star_rating = ?")
+        params.append(star_rating)
+
+    if conditions:
+        query += " WHERE " + " AND ".join(conditions)
+
+    query += " ORDER BY hotel_name"
+
+    try:
+        with get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(query, params)
+
+            rows = cursor.fetchall()
+            columns = [description[0] for description in cursor.description]
+
+            results = [
+                dict(zip(columns, row))
+                for row in rows
+            ]
+
+            return results if results else {
+                "message": "No matching hotels found."
+            }
+
+    except Exception as e:
+        return {"error": f"Hotel search failed: {str(e)}"}
+
+# =========================================
+tools = [search_hotels]
+available_tools = {
+    t.name: t for t in tools
+}
+tool_descriptions = [
+    {
+        "name": t.name,
+        "description": t.description,
+        "arguments": t.args
+    }
+    for t in tools
+]
+TOOL_SYSTEM_PROMPT = TOOL_SELECTION_PROMPT_TEMPLATE.format(
+        tool_descriptions = json.dumps(tool_descriptions, indent = 2),
+)
+
+# ============= ORLENA Agent ==================================
+def agent(user_query):
+    messages = [
+        {"role": "system", "content": TOOL_SYSTEM_PROMPT},
+        {"role": "user", "content": user_query}
+    ]
+
+    prompt = genLLM_tokenizer.apply_chat_template(
+        messages,
+        tokenize = False,
+        add_generation_prompt = True
+    )
+
+    response = generate_response(prompt)
+
+    try:
+        decision = json.loads(response)
+    except json.JSONDecodeError:
+        return "Could not parse model response."
+
+    tool_name = decision.get("tool")
+
+    if tool_name is None:
+        return decision.get("answer", "No answer provided.")
+
+    if tool_name not in available_tools:
+        return "Tool unavailable."
+
+    arguments = decision.get("arguments", {})
+
+    if not isinstance(arguments, dict):
+        return "Invalid tool arguments."
+
+    # Execute Tool
+    try:
+        result = available_tools[tool_name].invoke(arguments)
+    except Exception as error:
+        return f"Tool execution failed: {error}"
+
+    # Generate final response
+    final_messages = [
+        {
+            "role": "system",
+            "content": (
+                "Answer the user's question using the tool result. "
+                "Do not invent information."
+            )
+        },
+        {
+            "role": "user",
+            "content": (
+                f"Original query: {user_query}\n"
+                f"Tool result: {result}"
+            )
+        }
+    ]
+
+    final_prompt = genLLM_tokenizer.apply_chat_template(
+        final_messages,
+        tokenize = False,
+        add_generation_prompt = True
+    )
+
+    final_answer = generate_response(final_prompt)
+
+    return final_answer
+
+# =============================================================
+
 # ------ 5. Main ORLENA Pipeline --------
 def handle_message(message: str):
     """Main entry point for ORLENA."""
@@ -171,9 +324,11 @@ def handle_message(message: str):
             }
 
         elif intent == "TOOL_CALLING":
+            answer = agent(message)
+
             yield {
                 "type": "response",
-                "content": "Hotel search and booking functionality is coming soon."
+                "content": answer
             }
 
         elif intent == "OUT_OF_SCOPE":
