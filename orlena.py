@@ -2,6 +2,7 @@
 import os
 import json
 import traceback
+from typing import Optional
 
 import torch
 from transformers import (
@@ -153,9 +154,9 @@ def generate_rag_answer(question: str) -> str:
 # ========== TOOLS ========================
 @tool
 def search_hotels(
-    hotel_name: str = None,
-    location: str = None,
-    star_rating: int = None
+    hotel_name: Optional[str] = None,
+    location: Optional[str] = None,
+    star_rating: Optional[int] = None
 ):
     """
     Search for hotels using hotel name, location, or star rating.
@@ -236,6 +237,14 @@ def agent(user_query):
         {"role": "user", "content": user_query}
     ]
 
+    # 1. Selecting available tool
+    yield {
+        "type": "activity",
+        "stage": "selecting",
+        "status": "pending",
+        "title": "Selecting available Tool....."
+    }
+
     prompt = genLLM_tokenizer.apply_chat_template(
         messages,
         tokenize = False,
@@ -247,28 +256,102 @@ def agent(user_query):
     try:
         decision = json.loads(response)
     except json.JSONDecodeError:
-        return "Could not parse model response."
+        yield {
+            "type": "response",
+            "content": "Could not parse model response."
+        }
+        return
 
     tool_name = decision.get("tool")
 
+    yield {
+        "type": "activity",
+        "stage": "selecting",
+        "status": "done"
+    }
+
+    # Handle direct answer
     if tool_name is None:
-        return decision.get("answer", "No answer provided.")
+        yield {
+            "type": "activity",
+            "stage": "generating",
+            "status": "pending",
+            "title": "Generating response......"
+        }
+        yield {
+            "type": "activity",
+            "stage": "generating",
+            "status": "done"
+        }
+        yield {
+            "type": "response",
+            "content": decision.get("answer", "No answer provided")
+        }
+        return
 
     if tool_name not in available_tools:
-        return "Tool unavailable."
+        yield 
+        {
+            "type": "response",
+            "content": "Tool unavailable"
+        }
+        return
+
+    # 2. Extracting arguments
+    yield {
+        "type": "activity",
+        "stage": "extracting",
+        "status": "pending",
+        "title": "Extracting Arguments....."
+    }
 
     arguments = decision.get("arguments", {})
 
     if not isinstance(arguments, dict):
-        return "Invalid tool arguments."
+        yield {
+            "type": "response",
+            "content": "Invalid tool arguments."
+        }
+        return 
 
-    # Execute Tool
+    yield {
+        "type": "activity",
+        "stage": "extracting",
+        "status": "done"
+    }
+
+    # 3. Executing Tool
+    yield {
+        "type": "activity",
+        "stage": "executing",
+        "status": "pending",
+        "title": "Executing Tool......",
+        "content": f"Tool: {tool_name}\nArguments: {arguments}"
+    }
+
     try:
         result = available_tools[tool_name].invoke(arguments)
     except Exception as error:
-        return f"Tool execution failed: {error}"
+        yield {
+            "type": "response",
+            "content": f"Tool execution failed: {error}"
+        }
+        return
 
-    # Generate final response
+    yield {
+        "type": "activity",
+        "stage": "executing",
+        "status": "done"
+    }
+
+    # 4. Generating final response
+    yield {
+        "type": "activity",
+        "stage": "generating",
+        "status": "pending",
+        "title": "Generating response....."
+    }
+
     final_messages = [
         {
             "role": "system",
@@ -294,7 +377,16 @@ def agent(user_query):
 
     final_answer = generate_response(final_prompt)
 
-    return final_answer
+    yield {
+        "type": "activity",
+        "stage": "generating",
+        "status": "done"
+    }
+
+    yield {
+        "type": "response",
+        "content": final_answer
+    }
 
 # =============================================================
 
@@ -325,11 +417,7 @@ def handle_message(message: str):
 
         elif intent == "TOOL_CALLING":
             answer = agent(message)
-
-            yield {
-                "type": "response",
-                "content": answer
-            }
+            yield from agent(message)
 
         elif intent == "OUT_OF_SCOPE":
             yield {
