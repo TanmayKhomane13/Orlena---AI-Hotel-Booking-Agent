@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS hotels (
     location TEXT NOT NULL,
     address TEXT,
     star_rating INTEGER
-        CHECK (star_rating BETWEEN 1 AND 5),
+        CHECK (star_rating BETWEEN 1 AND 5)
 );
 
 
