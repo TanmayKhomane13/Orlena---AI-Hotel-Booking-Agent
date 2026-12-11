@@ -114,20 +114,50 @@ vector_db = Chroma(
     persist_directory = 'Orlena_KB'
 )
 
-def generate_rag_answer(question: str) -> str:
+def generate_rag_answer(question: str):
     """Retrieve hotel information and generate a grounded answer."""
+    # 1. Retrieving Chunks
+    yield {
+        "type": "activity",
+        "stage": "retrieving",
+        "status": "pending",
+        "title": "Retrieving relevant chunks......"
+    }
 
     retrieved_docs = vector_db.similarity_search(
         question,
         k=4
     )
 
+    yield {
+        "type": "activity",
+        "stage": "retrieving",
+        "status": "done"
+    }
+
     context = "\n\n".join(
         doc.page_content for doc in retrieved_docs
     )
 
+    # 2. Response
+    yield {
+        "type": "activity",
+        "stage": "generating",
+        "status": "pending",
+        "title": "Generating response......."
+    }
+    yield {
+        "type": "activity",
+        "stage": "generating",
+        "status": "done"
+    }
+
     if not context.strip():
-        return "I couldn't find relevant information in the hotel knowledge base."
+        yield {
+            "type": "response",
+            "content": "I couldn't find relevant information in the hotel knowledge base."
+
+        }
 
     prompt = RAG_PROMPT_TEMPLATE.format(
         retrieved_context=context,
@@ -148,7 +178,11 @@ def generate_rag_answer(question: str) -> str:
 
     answer = response[0]["generated_text"].strip()
 
-    return answer
+    yield {
+        "type": "response",
+        "content": answer
+    }
+
 # -----------------------------------------
 
 # ========== TOOLS ========================
@@ -406,8 +440,7 @@ def handle_message(message: str):
 
         # RAG
         if intent == "RAG_QUERY":
-            answer = generate_rag_answer(message)
-            yield {"type": "response", "content": answer}
+            yield from generate_rag_answer(message)
 
         elif intent == "GENERAL":
             yield {
