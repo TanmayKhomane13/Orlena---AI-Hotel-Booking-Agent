@@ -6,7 +6,7 @@
 
 An AI-powered hotel discovery and booking assistant built with a local LLM, LoRA intent routing, RAG, and structured SQLite tool calling.
 
-[Overview](#overview) • [Features](#key-features) • [Architecture](#system-architecture) • [Tech Stack](#tech-stack) • [Getting Started](#getting-started) • [Roadmap](#roadmap)
+[Overview](#overview) • [Features](#key-features) • [Architecture](#system-architecture) • [Tech Stack](#tech-stack) • [Getting Started](#getting-started)
 
 </div>
 
@@ -23,6 +23,32 @@ Under the hood, ORLENA routes each query through a fine-tuned intent classifier 
 - **Structured SQLite Discovery:** Extracts query arguments and executes `SQLite` lookups to filter hotels by name, city/location, and star rating.
 - **Local LLM Reasoning:** Runs `Qwen2.5-3B-Instruct` locally for tool selection, argument extraction, and natural-language response generation.
 - **Live Stage Tracking:** Displays intermediate pipeline stages inside the `Gradio` UI as each query is processed.
+
+## Screenshots
+
+### 1. Hotel Information (RAG)
+<p align="center">
+  <img src="screenshots/hotel-rag-1.png" width="70%" /><br>
+  <img src="screenshots/hotel-rag-2.png" width="70%" /><br>
+</p>
+
+### 2. Search Hotels
+<p align="center">
+  <img src="screenshots/search-hotels-1.png" width="70%" /><br>
+  <img src="screenshots/search-hotels-2.png" width="70%" /><br>
+</p>
+
+### 3. Check Availability
+<p align="center">
+  <img src="screenshots/check-availability-1.png" width="70%" /><br>
+  <img src="screenshots/check-availability-2.png" width="70%" />
+</p>
+
+### 4. Get Room Price
+<p align="center">
+  <img src="screenshots/get-room-price-1.png" width="70%" /><br>
+  <img src="screenshots/get-room-price-2.png" width="70%" /><br>
+</p>
 
 ## System Architecture
 
