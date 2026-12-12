@@ -52,3 +52,21 @@ CREATE TABLE IF NOT EXISTS room_inventory (
 
     UNIQUE (room_type_id, date)
 );
+
+-- =========================================
+-- TABLE 4: BOOKINGS
+-- =========================================
+CREATE TABLE IF NOT EXISTS bookings (
+    booking_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    room_type_id INTEGER NOT NULL,
+    check_in TEXT NOT NULL,
+    check_out TEXT NOT NULL,
+    rooms_booked INTEGER NOT NULL CHECK (rooms_booked > 0),
+    booking_status TEXT NOT NULL DEFAULT 'Confirmed',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (room_type_id)
+        REFERENCES room_types(room_type_id),
+    
+    CHECK (check_out > check_in)
+);
