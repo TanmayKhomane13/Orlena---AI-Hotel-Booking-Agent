@@ -48,6 +48,12 @@ Instructions:
 - Use null for optional arguments that are not specified.
 - Do not generate SQL queries.
 - If no tool is needed, provide a direct answer.
+- Extract every argument explicitly mentioned by the user.
+- Pay special attention to numerical quantities.
+- For check_availability, if the user specifies a number of rooms,
+  assign that number to rooms_required.
+- Use rooms_required = 1 only when the user does not specify
+  a room quantity.
 - Return valid JSON only.
 - Do not include explanations, markdown, or code fences.
 

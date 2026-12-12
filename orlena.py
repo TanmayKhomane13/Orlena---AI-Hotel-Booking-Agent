@@ -2,6 +2,7 @@
 import os
 import json
 import traceback
+from datetime import datetime
 from typing import Optional
 
 import torch
@@ -126,7 +127,7 @@ def generate_rag_answer(question: str):
 
     retrieved_docs = vector_db.similarity_search(
         question,
-        k=4
+        k=10
     )
 
     yield {
@@ -247,8 +248,95 @@ def search_hotels(
     except Exception as e:
         return {"error": f"Hotel search failed: {str(e)}"}
 
+
+@tool
+def check_availability(
+    hotel_name: str,
+    room_name: str,
+    check_in: str,
+    check_out: str,
+    rooms_required: int = 1
+):
+    """
+    Check room availability for a hotel and room category
+    over a specified date range.
+
+    Dates must be provided in DD-MM-YYYY format.
+    Rooms required defaults to 1.
+    """
+
+    try:
+        check_in = datetime.strptime(
+            check_in, "%d-%m-%Y"
+        ).date().isoformat()
+
+        check_out = datetime.strptime(
+            check_out, "%d-%m-%Y"
+        ).date().isoformat()
+
+        if check_out <= check_in:
+            return {"error": "Check-out must be after check-in."}
+
+        query = """
+            SELECT ri.available_rooms
+            FROM hotels h
+            JOIN room_types rt
+                ON h.hotel_id = rt.hotel_id
+            JOIN room_inventory ri
+                ON rt.room_type_id = ri.room_type_id
+            WHERE h.hotel_name LIKE ?
+            AND rt.room_name LIKE ?
+            AND ri.date >= ?
+            AND ri.date < ?
+        """
+
+        with get_connection() as conn:
+            cursor = conn.cursor()
+
+            cursor.execute(
+                query,
+                (
+                    f"%{hotel_name}%",
+                    f"%{room_name}%",
+                    check_in,
+                    check_out
+                )
+            )
+
+            results = cursor.fetchall()
+
+        if not results:
+            return {
+                "available": False,
+                "message": "No inventory found for the requested dates."
+            }
+
+        available = all(
+            row[0] >= rooms_required for row in results
+        )
+
+        return {
+            "available": available,
+            "hotel": hotel_name,
+            "room_type": room_name,
+            "rooms_required": rooms_required,
+            "message": (
+                "Rooms are available."
+                if available
+                else "Insufficient rooms available."
+            )
+        }
+
+    except ValueError:
+        return {
+            "error": "Invalid date format. Use DD-MM-YYYY."
+        }
+
+    except Exception as e:
+        return {"error": str(e)}
+
 # =========================================
-tools = [search_hotels]
+tools = [search_hotels, check_availability]
 available_tools = {
     t.name: t for t in tools
 }
