@@ -1,10 +1,8 @@
 <div align="center">
 
-# ORLENA
-
-### *Discover hotels. Explore possibilities. Simply converse.*
-
-An AI-powered hotel discovery and booking assistant built with a local LLM, LoRA intent routing, RAG, and structured SQLite tool calling.
+<p align="center">
+  <img src="images/Logo_banner.png" width="100%" /><br>
+</p>
 
 [Overview](#overview) • [Features](#key-features) • [Architecture](#system-architecture) • [Tech Stack](#tech-stack) • [Getting Started](#getting-started)
 
