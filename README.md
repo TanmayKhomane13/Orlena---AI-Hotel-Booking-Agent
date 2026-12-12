@@ -1,89 +1,93 @@
 <div align="center">
 
-# ORLENA — AI Hotel Discovery & Booking Assistant
+# ORLENA
 
-*Discover hotels. Explore possibilities. Simply converse.*
+### *Discover hotels. Explore possibilities. Simply converse.*
 
-<p>
-  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/Gradio-F97316?style=for-the-badge&logo=gradio&logoColor=white" alt="Gradio" />
-  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch" />
-  <img src="https://img.shields.io/badge/ChromaDB-FF6F61?style=for-the-badge" alt="ChromaDB" />
-  <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
-</p>
+An AI-powered hotel discovery and booking assistant built with a local LLM, LoRA intent routing, RAG, and structured SQLite tool calling.
+
+[Overview](#overview) • [Features](#key-features) • [Architecture](#system-architecture) • [Tech Stack](#tech-stack) • [Getting Started](#getting-started) • [Roadmap](#roadmap)
 
 </div>
 
 ## Overview
 
-**ORLENA** is an AI-powered hotel discovery and booking assistant designed to make hotel exploration intuitive through natural-language conversation. Instead of navigating multiple filters and static pages, users can converse with ORLENA to discover properties, explore policies and amenities, and run structured queries.
+**ORLENA** replaces rigid search filters and static booking pages with natural-language conversation. Users can ask open-ended questions about hotel policies and amenities, or run structured queries to filter properties by name, location, and star rating—all through a unified chat interface.
 
-The system combines a fine-tuned intent classification model, Retrieval-Augmented Generation (RAG), and tool calling to route each user query to the appropriate pipeline. The current milestone focuses on a local MVP, with live room availability, dynamic pricing, and booking workflows planned for future iterations.
-
----
+Under the hood, ORLENA routes each query through a fine-tuned intent classifier before dispatching it to either a **ChromaDB** vector store for unstructured PDF knowledge or a **SQLite** database via LLM tool calling. The current release is a **local MVP**, with live availability, dynamic pricing, and end-to-end booking planned next.
 
 ## Key Features
 
-- **Intent Classification:** Routes incoming queries using a fine-tuned `DistilBERT` model with LoRA adapters.
-- **Retrieval-Augmented Generation (RAG):** Retrieves static hotel knowledge from PDF documents indexed in `ChromaDB` to answer descriptive and policy questions.
-- **Structured Hotel Discovery:** Queries `SQLite` via tool calling to filter hotels by name, location, and star rating.
-- **Local LLM Reasoning & Tool Calling:** Uses `Qwen2.5-3B-Instruct` for tool selection, argument extraction, and natural-language response generation.
-- **Stage-by-Stage Activity Tracking:** Surfaces intermediate processing stages in the Gradio UI while handling a query.
-
----
+- **LoRA Intent Routing:** Classifies incoming queries in real time using a fine-tuned `DistilBERT` model with PEFT LoRA adapters.
+- **Grounded RAG Pipeline:** Retrieves property profiles, policies, and room descriptions from PDF knowledge bases indexed in `ChromaDB`.
+- **Structured SQLite Discovery:** Extracts query arguments and executes `SQLite` lookups to filter hotels by name, city/location, and star rating.
+- **Local LLM Reasoning:** Runs `Qwen2.5-3B-Instruct` locally for tool selection, argument extraction, and natural-language response generation.
+- **Live Stage Tracking:** Displays intermediate pipeline stages inside the `Gradio` UI as each query is processed.
 
 ## System Architecture
 
-ORLENA separates query understanding, unstructured knowledge retrieval, and structured database operations into a modular pipeline:
+ORLENA decouples query routing, unstructured document retrieval, and relational database queries into a modular local pipeline:
 
-```text
-User Query (Gradio UI)
-   │
-   ▼
-Intent Classifier (DistilBERT + LoRA)
-   │
-   ├──► GENERAL       ──► Direct conversational response (Qwen2.5-3B-Instruct)
-   ├──► RAG_QUERY     ──► Semantic search in ChromaDB ──► Grounded LLM response
-   ├──► TOOL_CALLING  ──► Argument extraction ──► SQLite tool execution ──► LLM response
-   └──► OUT_OF_SCOPE  ──► Polite redirection response
+```mermaid
+flowchart TD
+    User["User Query (Gradio UI)"] --> Router["Intent Classifier (DistilBERT + LoRA)"]
+
+    Router -->|GENERAL| General["Direct Reply (Qwen2.5-3B-Instruct)"]
+    Router -->|RAG_QUERY| Chroma["Semantic Search (ChromaDB)"]
+    Router -->|TOOL_CALLING| ArgExtract["Argument Extraction (Qwen2.5-3B-Instruct)"]
+    Router -->|OUT_OF_SCOPE| Redirect["Polite Redirection"]
+
+    Chroma --> RagLLM["Grounded Response (Qwen2.5-3B-Instruct)"]
+    ArgExtract --> SQLite["Structured Query (SQLite)"]
+    SQLite --> ToolLLM["Tool Response (Qwen2.5-3B-Instruct)"]
+
+    General --> UI["Gradio Chat Response & Stage Tracker"]
+    RagLLM --> UI
+    ToolLLM --> UI
+    Redirect --> UI
+
+    subgraph Stores ["Dual-Store Knowledge & Data Layer"]
+        PDFs["Hotel PDFs (data/Hotel_PDFs/)"] -->|Ingestion & Embeddings| Chroma
+        Schema["Schema & Seed (schema.sql, seed_db.py)"] -->|Relational Records| SQLite
+    end
 ```
 
 ### Intent Categories
 
-| Intent | Purpose |
+| Intent | Description |
 | :--- | :--- |
-| `GENERAL` | Greetings and general questions about ORLENA |
-| `RAG_QUERY` | Static hotel profiles, policies, room categories, amenities, and services |
-| `TOOL_CALLING` | Hotel discovery and structured database operations |
-| `OUT_OF_SCOPE` | Queries unrelated to hotel discovery or assistance |
+| `GENERAL` | Greetings, small talk, and general questions about ORLENA |
+| `RAG_QUERY` | Hotel profiles, policies, room categories, amenities, and services |
+| `TOOL_CALLING` | Structured hotel discovery and database filtering |
+| `OUT_OF_SCOPE` | Queries unrelated to hotel discovery or travel assistance |
 
-### Dual-Store Information Retrieval
+### Dual-Store Retrieval
 
-- **ChromaDB (Unstructured Knowledge):** Stores embeddings of hotel PDF knowledge-base documents (`data/Hotel_PDFs/`) for semantic retrieval of descriptive property details.
-- **SQLite (Structured Data):** Stores relational hotel and room-type records (`schema.sql`, `seed_db.py`) to support structured filtering, inventory, and future pricing/booking operations.
-
----
+- **ChromaDB (`Orlena_KB/`):** Stores vector embeddings chunked from hotel PDFs in `data/Hotel_PDFs/` for semantic search over unstructured descriptions.
+- **SQLite (`schema.sql`, `seed_db.py`):** Stores relational hotel and room-type records for deterministic filtering and future booking/inventory workflows.
 
 ## Tech Stack
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Language & UI** | Python 3.11, Gradio |
-| **ML & Fine-Tuning** | PyTorch, Hugging Face Transformers, PEFT (LoRA) |
-| **RAG & Embeddings** | LangChain, ChromaDB, Sentence Transformers |
-| **Database** | SQLite |
-| **Models** | DistilBERT (Intent Router), Qwen2.5-3B-Instruct (LLM) |
+<div align="center">
 
 <p>
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/Gradio-F97316?style=for-the-badge&logo=gradio&logoColor=white" alt="Gradio" />
+  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch" />
   <img src="https://img.shields.io/badge/Hugging_Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Hugging Face" />
   <img src="https://img.shields.io/badge/Transformers-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Transformers" />
   <img src="https://img.shields.io/badge/PEFT%20%7C%20LoRA-7952B3?style=for-the-badge" alt="PEFT LoRA" />
+</p>
+
+<p>
   <img src="https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white" alt="LangChain" />
+  <img src="https://img.shields.io/badge/ChromaDB-FF6F61?style=for-the-badge" alt="ChromaDB" />
   <img src="https://img.shields.io/badge/Sentence_Transformers-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Sentence Transformers" />
+  <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
   <img src="https://img.shields.io/badge/Qwen2.5--3B-6366F1?style=for-the-badge" alt="Qwen2.5-3B-Instruct" />
 </p>
 
----
+</div>
 
 ## Project Structure
 
@@ -106,61 +110,60 @@ ORLENA/
 └── README.md
 ```
 
----
-
 ## Getting Started
 
 ### Prerequisites
 
-- Python 3.11
-- Git
+- **Python 3.11** and **Git**
 - Sufficient RAM/VRAM for local `Qwen2.5-3B-Instruct` and `DistilBERT` inference
-- Local model weights and LoRA adapter files
+- Local model weights and LoRA adapter files placed under `models/`
 
-### 1. Clone the Repository
+### Installation & Setup
 
-```bash
-git clone <YOUR_REPOSITORY_URL>
-cd ORLENA
-```
+1. **Clone the repository**
 
-### 2. Create & Activate a Virtual Environment
+   ```bash
+   git clone <YOUR_REPOSITORY_URL>
+   cd ORLENA
+   ```
 
-```bash
-python -m venv orlena_env
-```
+2. **Create and activate a virtual environment**
 
-- **macOS / Linux:** `source orlena_env/bin/activate`
-- **Windows:** `orlena_env\Scripts\activate`
+   ```bash
+   python -m venv orlena_env
+   ```
 
-### 3. Install Dependencies
+   - **macOS / Linux:** `source orlena_env/bin/activate`
+   - **Windows:** `orlena_env\Scripts\activate`
 
-```bash
-pip install -r requirements.txt
-```
+3. **Install dependencies**
 
-### 4. Configure Local Models
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-Verify that the model and LoRA adapter paths in `orlena.py` match your local directories under `models/`.
+4. **Verify local model paths**
 
-### 5. Initialize & Seed the SQLite Database
+   Ensure the base model and LoRA adapter paths in `orlena.py` point to your local directories inside `models/`.
 
-```bash
-python database.py
-python seed_db.py
-```
+5. **Initialize and seed the SQLite database**
 
-### 6. Build the ChromaDB Knowledge Base
+   ```bash
+   python database.py
+   python seed_db.py
+   ```
 
-Run `notebooks/hotel_document_ingestion.ipynb` to chunk the PDFs in `data/Hotel_PDFs/`, generate embeddings, and persist the collection in `Orlena_KB/`.
+6. **Build the ChromaDB knowledge base**
 
-### 7. Launch the Application
+   Run `notebooks/hotel_document_ingestion.ipynb` to chunk the PDFs in `data/Hotel_PDFs/`, generate embeddings, and persist the vector store in `Orlena_KB/`.
 
-```bash
-python app.py
-```
+7. **Launch ORLENA**
 
-Open the local Gradio URL printed in your terminal to start chatting with ORLENA.
+   ```bash
+   python app.py
+   ```
+
+   Open the local Gradio URL printed in your terminal to start chatting.
 
 ---
 
