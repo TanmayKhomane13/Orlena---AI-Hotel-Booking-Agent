@@ -174,14 +174,15 @@ def seed_room_types():
 def seed_room_inventory():
     with get_connection() as conn:
         room_types = conn.execute(
-            "SELECT room_type_id, hotel_id FROM room_types"
+            "SELECT room_type_id, hotel_id, room_name FROM room_types"
         ).fetchall()
 
         inventory_data = []
 
         start_date = date.today() + timedelta(days=1)
 
-        for room_type_id, hotel_id in room_types:
+        for room_type_id, hotel_id, room_name in room_types:
+            price_per_night = ROOM_BASE_RATES[room_name]
 
             # Synthetic room counts for demonstration
             total_rooms = {
@@ -203,7 +204,8 @@ def seed_room_inventory():
                     room_type_id,
                     current_date,
                     total_rooms,
-                    available_rooms
+                    available_rooms,
+                    price_per_night
                 ))
 
         conn.executemany(
@@ -212,64 +214,18 @@ def seed_room_inventory():
                 room_type_id,
                 date,
                 total_rooms,
-                available_rooms
+                available_rooms,
+                price_per_night
             )
-            VALUES (?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?)
             """,
             inventory_data
         )
 
     print("Room inventory inserted successfully!")
 
-def seed_room_rates():
-    with get_connection() as conn:
-        room_types = conn.execute(
-            "SELECT room_type_id, room_name FROM room_types"
-        ).fetchall()
-
-        rate_data = []
-
-        start_date = date.today() + timedelta(days=1)
-
-        for room_type_id, room_name in room_types:
-            base_rate = ROOM_BASE_RATES[room_name]
-
-            for day in range(30):
-                current_date = (
-                    start_date + timedelta(days=day)
-                ).isoformat()
-
-                # Illustrative weekend pricing
-                current_day = start_date + timedelta(days=day)
-                price = (
-                    base_rate * 1.15
-                    if current_day.weekday() >= 5
-                    else base_rate
-                )
-
-                rate_data.append((
-                    room_type_id,
-                    current_date,
-                    price
-                ))
-
-        conn.executemany(
-            """
-            INSERT OR IGNORE INTO room_rates (
-                room_type_id,
-                date,
-                price_per_night
-            )
-            VALUES (?, ?, ?)
-            """,
-            rate_data
-        )
-
-    print("Room rates inserted successfully!")
-
 
 if __name__ == "__main__":
     seed_hotels()
     seed_room_types()
     seed_room_inventory()
-    seed_room_rates()

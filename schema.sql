@@ -14,7 +14,6 @@ CREATE TABLE IF NOT EXISTS hotels (
         CHECK (star_rating BETWEEN 1 AND 5)
 );
 
-
 -- =========================================
 -- TABLE 2: ROOM TYPES
 -- =========================================
@@ -32,7 +31,6 @@ CREATE TABLE IF NOT EXISTS room_types (
     UNIQUE (hotel_id, room_name)
 );
 
-
 -- =========================================
 -- TABLE 3: ROOM INVENTORY
 -- =========================================
@@ -47,24 +45,7 @@ CREATE TABLE IF NOT EXISTS room_inventory (
             available_rooms >= 0
             AND available_rooms <= total_rooms
         ),
-
-    FOREIGN KEY (room_type_id)
-        REFERENCES room_types(room_type_id),
-
-    UNIQUE (room_type_id, date)
-);
-
-
--- =========================================
--- TABLE 4: ROOM RATES
--- =========================================
-
-CREATE TABLE IF NOT EXISTS room_rates (
-    rate_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    room_type_id INTEGER NOT NULL,
-    date TEXT NOT NULL,
-    price_per_night REAL NOT NULL
-        CHECK (price_per_night >= 0),
+    price_per_night REAL NOT NULL CHECK (price_per_night >= 0),
 
     FOREIGN KEY (room_type_id)
         REFERENCES room_types(room_type_id),
