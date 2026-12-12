@@ -192,3 +192,122 @@ def get_room_price(
 
     except Exception as e:
         return {"error": f"Price lookup failed: {str(e)}"}
+
+@tool
+def book_room(
+    hotel_name: str,
+    room_name: str,
+    check_in: str,
+    check_out: str,
+    rooms_required: int = 1
+):
+    """
+    Book rooms at a hotel for the specified date range.
+    Checks availability, creates a booking, and updates room inventory.
+    Dates must be in DD-MM-YYYY format.
+    """
+
+    try:
+        check_in = datetime.strptime(
+            check_in, "%d-%m-%Y"
+        ).date().isoformat()
+
+        check_out = datetime.strptime(
+            check_out, "%d-%m-%Y"
+        ).date().isoformat()
+
+        if check_out <= check_in:
+            return {"error": "Check-out must be afer check-in."}
+
+        with get_connection() as conn:
+
+            # Find room category
+            query = """
+            SELECT rt.room_type_id, rt.room_name, h.hotel_name
+            FROM hotels h
+            JOIN room_types rt ON h.hotel_id = rt.hotel_id
+            WHERE h.hotel_name LIKE ?
+            AND rt.room_name LIKE ?
+            """
+
+            cursor = conn.cursor()
+            cursor.execute(
+                query,
+                (f"%{hotel_name}%", f"%{room_name}%")
+            )
+
+            result = cursor.fetchone()
+
+            if not result:
+                return {"message": "Hotel or room category not found."}
+
+            room_type_id, room_name, hotel_name = result
+
+            # Check availability
+            query = """
+            SELECT available_rooms
+            FROM room_inventory
+            WHERE room_type_id = ?
+            AND date >= ?
+            AND date < ?
+            """
+
+            cursor = conn.execute(
+                query,
+                (room_type_id, check_in, check_out)
+            )
+
+            availability = cursor.fetchall()
+
+            if not availability:
+                return {"message": "No inventory found for the requested dates."}
+
+            if any(row[0] < rooms_required for row in availability):
+                return {
+                    "available": False,
+                    "message": "Insufficient rooms available."
+                }
+
+            # Create booking 
+            cursor = conn.execute(
+                """
+                INSERT INTO bookings (
+                    room_type_id,
+                    check_in,
+                    check_out,
+                    rooms_booked
+                )
+                VALUES (?, ?, ?, ?)
+                """,
+                (room_type_id, check_in, check_out, rooms_required)
+            )
+
+            booking_id = cursor.lastrowid
+
+            conn.execute(
+                """
+                UPDATE room_inventory
+                SET available_rooms = available_rooms - ?
+                WHERE room_type_id = ?
+                AND date >= ?
+                AND date < ?
+                """,
+                (rooms_required, room_type_id, check_in, check_out)
+            )
+
+            return {
+                "booking_id": booking_id,
+                "hotel": hotel_name,
+                "room_type": room_name,
+                "check_in": check_in,
+                "check_out": check_out,
+                "rooms_booked": rooms_required,
+                "status": "Confirmed",
+                "message": "Booking confirmed successfully."
+            }
+
+    except ValueError:
+        return {"error": "Invalid date format. Use DD-MM-YYYY."}
+
+    except Exception as e:
+        return {"error": f"Booking failed: {str(e)}"}
