@@ -14,7 +14,7 @@ from peft import PeftModel
 
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
-from tools import search_hotels, check_availability
+from tools import search_hotels, check_availability, get_room_price
 
 from prompts import (
     RAG_PROMPT_TEMPLATE,
@@ -182,7 +182,7 @@ def generate_rag_answer(question: str):
 
 # -----------------------------------------
 
-tools = [search_hotels, check_availability]
+tools = [search_hotels, check_availability, get_room_price]
 available_tools = {
     t.name: t for t in tools
 }

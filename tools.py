@@ -66,7 +66,6 @@ def search_hotels(
     except Exception as e:
         return {"error": f"Hotel search failed: {str(e)}"}
 
-
 @tool
 def check_availability(
     hotel_name: str,
@@ -153,3 +152,43 @@ def check_availability(
     except Exception as e:
         return {"error": str(e)}
 
+@tool
+def get_room_price(
+    hotel_name: str,
+    room_name: str
+):
+    """
+    Check nightly price of a specific room category at a hotel.
+    """
+
+    try:
+        query = """
+        SELECT h.hotel_name, rt.room_name, ri.price_per_night
+        FROM hotels h
+        JOIN room_types rt ON h.hotel_id = rt.hotel_id
+        JOIN room_inventory ri ON rt.room_type_id = ri.room_type_id
+        WHERE h.hotel_name LIKE ?
+        AND rt.room_name LIKE ?
+        LIMIT 1
+        """
+
+        with get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                query,
+                (f"%{hotel_name}%", f"%{room_name}%")
+            )
+            result = cursor.fetchone()
+
+        if not result:
+            return {"message": "No matching hotel or room category found."}
+
+        return {
+            "hotel": result[0],
+            "room_type": result[1],
+            "price_per_night": result[2],
+            "currency": "INR"
+        }
+
+    except Exception as e:
+        return {"error": f"Price lookup failed: {str(e)}"}
