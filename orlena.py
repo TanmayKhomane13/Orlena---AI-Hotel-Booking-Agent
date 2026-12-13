@@ -18,7 +18,7 @@ from tools import search_hotels, check_availability, get_room_price, book_room
 
 from prompts import (
     RAG_PROMPT_TEMPLATE,
-    TOOL_SELECTION_PROMPT_TEMPLATE
+    ReAct_Prompt_Template
 )
 # --------------------------------------
 
@@ -194,166 +194,145 @@ tool_descriptions = [
     }
     for t in tools
 ]
-TOOL_SYSTEM_PROMPT = TOOL_SELECTION_PROMPT_TEMPLATE.format(
+ReAct_Prompt = ReAct_Prompt_Template.format(
         tool_descriptions = json.dumps(tool_descriptions, indent = 2),
 )
 
 # ============= ORLENA Agent ==================================
 def agent(user_query):
-    messages = [
-        {"role": "system", "content": TOOL_SYSTEM_PROMPT},
-        {"role": "user", "content": user_query}
-    ]
+    max_steps = 5
+    history = []
 
-    # 1. Selecting available tool
-    yield {
-        "type": "activity",
-        "stage": "selecting",
-        "status": "pending",
-        "title": "Selecting available Tool....."
-    }
+    for step in range(max_steps):
 
-    prompt = genLLM_tokenizer.apply_chat_template(
-        messages,
-        tokenize = False,
-        add_generation_prompt = True
-    )
+        # 1. Establish conversation
+        messages = [
+            {"role": "system", "content": ReAct_Prompt},
+            {
+                "role": "user",
+                "content": f"""
+                    Original Query: {user_query}
 
-    response = generate_response(prompt)
+                    Previous actions and observations:
+                    {json.dumps(history, indent = 2)}
 
-    try:
-        decision = json.loads(response)
-    except json.JSONDecodeError:
-        yield {
-            "type": "response",
-            "content": "Could not parse model response."
-        }
-        return
+                    Decide the next action.
+                """
+            }
+        ]
 
-    tool_name = decision.get("tool")
+        # 2. Generate next decision
+        prompt = genLLM_tokenizer.apply_chat_template(
+            messages,
+            tokenize = False,
+            add_generation_prompt = True
+        )
 
-    yield {
-        "type": "activity",
-        "stage": "selecting",
-        "status": "done"
-    }
-
-    # Handle direct answer
-    if tool_name is None:
         yield {
             "type": "activity",
-            "stage": "generating",
+            "stage": "selecting",
             "status": "pending",
-            "title": "Generating response......"
+            "title": f"Selecting next action (Step {step + 1})...."
         }
+
+        response = generator(prompt)[0]["generated_text"].strip()
+
         yield {
             "type": "activity",
-            "stage": "generating",
-            "status": "done"
+            "stage": "selecting",
+            "status": "done",
+            "title": f"Selecting next action (Step {step + 1})...."
         }
-        yield {
-            "type": "response",
-            "content": decision.get("answer", "No answer provided")
-        }
-        return
 
-    if tool_name not in available_tools:
-        yield 
-        {
-            "type": "response",
-            "content": "Tool unavailable"
-        }
-        return
+        # 3. Parse JSON
+        try:
+            decision = json.loads(response)
+        except json.JSONDecodeError:
+            yield {
+                "type": "response",
+                "content": "Couldn't process this. Try again."
+            }
+            return
+        
+        action = decision.get("action")
 
-    # 2. Extracting arguments
-    yield {
-        "type": "activity",
-        "stage": "extracting",
-        "status": "pending",
-        "title": "Extracting Arguments....."
-    }
+        print("LLM Decision:", decision)
+        print("Selected Action:", action)
+        print("Available Tools:", list(available_tools.keys()))
 
-    arguments = decision.get("arguments", {})
-
-    if not isinstance(arguments, dict):
-        yield {
-            "type": "response",
-            "content": "Invalid tool arguments."
-        }
-        return 
-
-    yield {
-        "type": "activity",
-        "stage": "extracting",
-        "status": "done"
-    }
-
-    # 3. Executing Tool
-    yield {
-        "type": "activity",
-        "stage": "executing",
-        "status": "pending",
-        "title": "Executing Tool......",
-        "content": f"Tool: {tool_name}\nArguments: {arguments}"
-    }
-
-    try:
-        result = available_tools[tool_name].invoke(arguments)
-    except Exception as error:
-        yield {
-            "type": "response",
-            "content": f"Tool execution failed: {error}"
-        }
-        return
-
-    yield {
-        "type": "activity",
-        "stage": "executing",
-        "status": "done"
-    }
-
-    # 4. Generating final response
-    yield {
-        "type": "activity",
-        "stage": "generating",
-        "status": "pending",
-        "title": "Generating response....."
-    }
-
-    final_messages = [
-        {
-            "role": "system",
-            "content": (
-                "Answer the user's question using the tool result. "
-                "Do not invent information."
+        # 4. Check if the agent wants to finish
+        if action == "finish":
+            
+            final_answer = decision.get(
+                "answer",
+                "No answer provided."
             )
-        },
-        {
-            "role": "user",
-            "content": (
-                f"Original query: {user_query}\n"
-                f"Tool result: {result}"
-            )
+
+            yield {
+                "type": "response",
+                "content": final_answer
+            }
+            return
+
+        # 5. Validate selected tool
+        if action not in available_tools:
+            yield {
+                "type": "response",
+                "content": "Tool not unavailable."
+            }
+            return
+
+        arguments = decision.get("arguments", {})
+
+        if not isinstance(arguments, dict):
+            yield {
+                "type": "response",
+                "content": "The agent extracted invalid tool arguments."
+            }
+            return 
+
+        # 6. Execute selected tool
+        yield {
+            "type": "activity",
+            "stage": "executing",
+            "status": "pending",
+            "title": f"Executing selected tool: {action}...."
         }
-    ]
 
-    final_prompt = genLLM_tokenizer.apply_chat_template(
-        final_messages,
-        tokenize = False,
-        add_generation_prompt = True
-    )
+        try:
+            result = available_tools[action].invoke(arguments)
 
-    final_answer = generate_response(final_prompt)
+            history.append({
+                "action": action,
+                "arguments": arguments,
+                "observation": result
+            })
 
-    yield {
-        "type": "activity",
-        "stage": "generating",
-        "status": "done"
-    }
+            yield {
+                "type": "activity",
+                "stage": "executing",
+                "status": "done",
+                "title": "Executing selected tool...."
+            }
+
+        except Exception as error:
+
+            history.append({
+                "action": action,
+                "arguments": arguments,
+                "error": str(error)
+            })
+
+            yield {
+                "type": "activity",
+                "stage": "executing",
+                "status": "done",
+                "title": "Executing selected tool...."
+            }
 
     yield {
         "type": "response",
-        "content": final_answer
+        "content": "Maximum reasoning steps reached. You can try simplifying your request."
     }
 
 # =============================================================

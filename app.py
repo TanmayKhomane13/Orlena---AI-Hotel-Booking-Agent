@@ -68,11 +68,4 @@ demo = gr.ChatInterface(
 
 demo.launch(
     share = True,
-    auth = ("customer", "orlena123"),
-    auth_message = """
-    <div style="text-align: center;">
-        Welcome to <b>ORLENA</b>.<br>
-        Please log in to continue.<br>
-    </div>
-    """
 )
