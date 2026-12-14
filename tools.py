@@ -12,9 +12,11 @@ def search_hotels(
     star_rating: Optional[int] = None
 ):
     """
-    Search for hotels using hotel name, location, or star rating.
+    Find hotels using hotel name, location, or star rating.
 
-    All filters are optional. Multiple filters can be combined.
+    Use this tool when the user wants to discover or search for hotels.
+    All filters are optional and can be combined.
+
     Returns matching hotel details.
     """
 
@@ -75,10 +77,12 @@ def check_availability(
     rooms_required: int = 1
 ):
     """
-    Check room availability for a hotel and room category
-    over a specified date range.
+    Check whether a specific room category is available at a hotel
+    for the requested check-in and check-out dates.
 
-    Dates must be provided in DD-MM-YYYY format.
+    Use this tool only when the user asks about room availability.
+
+    Dates must be in DD-MM-YYYY format.
     Rooms required defaults to 1.
     """
 
@@ -158,7 +162,9 @@ def get_room_price(
     room_name: str
 ):
     """
-    Check nightly price of a specific room category at a hotel.
+    Retrieve the nightly price of a specific room category at a hotel.
+    Use this tool when the user asks about room prices or rates.
+    Returns the price per night in INR.
     """
 
     try:
@@ -202,9 +208,14 @@ def book_room(
     rooms_required: int = 1
 ):
     """
-    Book rooms at a hotel for the specified date range.
+    Book a specified number of rooms at a hotel for a date range.
+
+    Use this tool only when the user explicitly requests a booking.
+    Do not use it for availability checks.
+
     Checks availability, creates a booking, and updates room inventory.
     Dates must be in DD-MM-YYYY format.
+    Rooms required defaults to 1.
     """
 
     try:
