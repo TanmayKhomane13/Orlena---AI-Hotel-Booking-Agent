@@ -56,23 +56,38 @@ ORLENA decouples query routing, unstructured document retrieval, and relational 
 flowchart TD
     User["User Query (Gradio UI)"] --> Router["Intent Classifier (DistilBERT + LoRA)"]
 
-    Router -->|GENERAL| General["Direct Reply (Qwen2.5-3B-Instruct)"]
-    Router -->|RAG_QUERY| Chroma["Semantic Search (ChromaDB)"]
-    Router -->|TOOL_CALLING| ArgExtract["Argument Extraction (Qwen2.5-3B-Instruct)"]
+    Router -->|GENERAL| General["Direct Response (Orlena GenLLM)"]
+    Router -->|RAG_QUERY| Retriever["Semantic Retrieval (ChromaDB)"]
+    Router -->|TOOL_CALLING| Agent["Custom ReAct Agent (Python Orchestration)"]
     Router -->|OUT_OF_SCOPE| Redirect["Polite Redirection"]
 
-    Chroma --> RagLLM["Grounded Response (Qwen2.5-3B-Instruct)"]
-    ArgExtract --> SQLite["Structured Query (SQLite)"]
-    SQLite --> ToolLLM["Tool Response (Qwen2.5-3B-Instruct)"]
+    Retriever --> RagLLM["Grounded Response (Orlena GenLLM)"]
+
+    Agent --> Decision["LLM Decision (Orlena GenLLM)"]
+    Decision --> Action{"Next Action"}
+
+    Action -->|Tool Call| Tools["LangChain Tools"]
+    Action -->|Finish| Final["Final Response"]
+    Action -->|Clarification| Clarify["Request Missing Information"]
+
+    Tools --> SQLite["SQLite Database"]
+    SQLite --> Observation["Tool Observation"]
+    Observation --> Agent
+
+    Tools -->|Booking Request| Confirmation["Human Confirmation Gate"]
+    Confirmation -->|Approved| Booking["book_room"]
+    Confirmation -->|Rejected| Final
+    Booking --> Final
 
     General --> UI["Gradio Chat Response & Stage Tracker"]
     RagLLM --> UI
-    ToolLLM --> UI
+    Final --> UI
+    Clarify --> UI
     Redirect --> UI
 
     subgraph Stores ["Dual-Store Knowledge & Data Layer"]
-        PDFs["Hotel PDFs (data/Hotel_PDFs/)"] -->|Ingestion & Embeddings| Chroma
-        Schema["Schema & Seed (schema.sql, seed_db.py)"] -->|Relational Records| SQLite
+        PDFs["Hotel PDFs"] -->|Ingestion & Embeddings| Chroma["ChromaDB"]
+        Schema["Schema & Seed Data"] -->|Relational Records| SQLite
     end
 ```
 
