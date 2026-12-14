@@ -30,22 +30,24 @@ Under the hood, ORLENA routes each query through a fine-tuned intent classifier 
   <img src="screenshots/hotel-rag-2.png" width="70%" /><br>
 </p>
 
-### 2. Search Hotels
+### 2. Multi-Tool Execution
+
+#### a. Hotel Discovery & Room Availability
+**Test Query:**
+
+> Find 5-star hotels in Mumbai and check availability of a Luxury room at The Taj Mahal Palace from 15-12-2026 to 17-12-2026.
+
 <p align="center">
-  <img src="screenshots/search-hotels-1.png" width="70%" /><br>
-  <img src="screenshots/search-hotels-2.png" width="70%" /><br>
+  <img src="screenshots/multi-tool-execution-1.png" width="100%" />
 </p>
 
-### 3. Check Availability
-<p align="center">
-  <img src="screenshots/check-availability-1.png" width="70%" /><br>
-  <img src="screenshots/check-availability-2.png" width="70%" />
-</p>
+#### b. Multiple Room Availability Checks
+**Test Query:**
 
-### 4. Get Room Price
+> Find 5-star hotels in Mumbai, check availability of 2 Superior rooms at The Taj Mahal Palace from 15-12-2026 to 17-12-2026, and then check availability of 1 Luxury room for the same dates.
+
 <p align="center">
-  <img src="screenshots/get-room-price-1.png" width="70%" /><br>
-  <img src="screenshots/get-room-price-2.png" width="70%" /><br>
+  <img src="screenshots/multi-tool-execution-2.png" width="100%" />
 </p>
 
 ## System Architecture
