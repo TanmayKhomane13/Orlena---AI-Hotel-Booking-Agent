@@ -81,14 +81,7 @@ flowchart TD
 To establish a quantitative baseline before LoRA fine-tuning `Qwen2.5-3B-Instruct`, ORLENA's ReAct tool-calling agent was evaluated across **15 single and multi-step hotel discovery and room availability queries**:
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=18&duration=2800&pause=1000&color=818CF8&center=true&vCenter=true&width=760&height=45&lines=Task+Success+Rate%3A+86.67%25+(13%2F15+Passed+%E2%86%92+Target+100%25);Tool+Calls+Executed%3A+34+%2F+30+Expected+(+4+Overrun);Redundant+Tool+Calls%3A+5+Redundant+%E2%86%92+Target+0;ReAct+Iterations%3A+49+%2F+45+Expected+(1%3A1+Target)" alt="ORLENA Animated Benchmark Ticker" />
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Task_Success-86.67%25_(13%2F15)-10B981?style=for-the-badge&logo=target&logoColor=white" alt="Task Success" />
-  <img src="https://img.shields.io/badge/Tool_Calls-34_Actual_%2F_30_Exp-6366F1?style=for-the-badge&logo=databricks&logoColor=white" alt="Tool Calls" />
-  <img src="https://img.shields.io/badge/Redundant_Calls-5_(Target:_0)-F43F5E?style=for-the-badge&logo=alertmanager&logoColor=white" alt="Redundant Calls" />
-  <img src="https://img.shields.io/badge/ReAct_Iterations-49_Actual_%2F_45_Exp-F59E0B?style=for-the-badge&logo=loop&logoColor=white" alt="ReAct Iterations" />
+  <img src="images/pre-fine-tuning_metrics.svg" width="100%" alt="ORLENA Pre-LoRA Benchmark Stats" />
 </p>
 
 | Metric | Expected | Baseline (Pre-LoRA) | Post-LoRA Target |
