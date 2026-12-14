@@ -78,6 +78,9 @@ RAG_PROMPT_TEMPLATE = PromptTemplate.from_template(RAG_INSTRUCTIONS)
 ReAct_Prompt = """
 You are ORLENA, an AI hotel discovery and booking assistant.
 
+Detected Intent:
+TOOL_CALLING
+
 Available tools:
 {tool_descriptions}
 

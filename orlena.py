@@ -26,7 +26,8 @@ from prompts import (
 INTENT_BASE = 'distilbert-base-uncased'
 ORLENA_INTENT_ROUTER = 'models/Orlena_Intent_Router_Lora'
 
-GENLLM = "Qwen/Qwen2.5-3B-Instruct"
+GENLLM_BASE = "Qwen/Qwen2.5-3B-Instruct"
+Orlena_Adapter = "models/Orlena_GenLLM_v1"
 
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 embeddings = HuggingFaceEmbeddings(model_name = EMBEDDING_MODEL)
@@ -61,13 +62,16 @@ os.system('clear')
 
 # ORLENA GenLLM
 print("Loading ORLENA GenLLM.....")
-genLLM_tokenizer = AutoTokenizer.from_pretrained(GENLLM)
-genLLM = AutoModelForCausalLM.from_pretrained(
-    GENLLM,
+genLLM_base = AutoModelForCausalLM.from_pretrained(
+    GENLLM_BASE,
     dtype = torch.float16,
     local_files_only = True
 ).to(device)
-genLLM.eval()
+genLLM = PeftModel.from_pretrained(
+    genLLM_base,
+    Orlena_Adapter
+).to(device)
+genLLM_tokenizer = AutoTokenizer.from_pretrained(Orlena_Adapter)
 
 generator = pipeline(
     'text-generation',
@@ -259,6 +263,7 @@ def agent(user_query):
         print("LLM Decision:", decision)
         print("Selected Action:", action)
         print("Available Tools:", list(available_tools.keys()))
+        print("-" * 40)
 
         # 4. Check if the agent wants to finish
         if action == "finish":
