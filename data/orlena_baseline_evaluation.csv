@@ -1,0 +1,18 @@
+"User Query
+","Expected Tool Calls
+",Actual Tool Calls,Task Success (1/0),Expected Iterations,Actual Iterations,Redundant Calls
+Find 5-star hotels in Mumbai.,1,3,1,2,4,2
+Show me all available hotels.,1,1,1,2,2,0
+Find hotels in Panaji.,1,0,0,2,1,0
+Find The Taj Mahal Palace.,1,1,1,2,2,0
+Check availability of a Superior room at The Taj Mahal Palace from 15-12-2026 to 17-12-2026.,1,1,1,2,2,0
+Find 5-star hotels in Mumbai and check availability of a Luxury room at The Taj Mahal Palace from 15-12-2026 to 17-12-2026.,2,3,0,3,4,1
+Find hotels in Panaji and check availability of 2 Deluxe rooms at Marquito's Guest House from 15-12-2026 to 17-12-2026.,2,2,1,3,3,0
+Find The Taj Mahal Palace and check availability of 1 Taj Club room from 16-12-2026 to 18-12-2026.,2,2,1,3,3,0
+Find hotels in Kochi and check availability of 1 Presidential Suite at Brunton Boatyard from 17-12-2026 to 19-12-2026.,2,2,1,3,3,0
+Find 3-star hotels in Panaji and check availability of 1 Balcony room at Marquito's Guest House from 18-12-2026 to 20-12-2026.,2,3,1,3,4,1
+"Find 5-star hotels in Mumbai, check availability of 2 Superior rooms at The Taj Mahal Palace from 15-12-2026 to 17-12-2026, and then check availability of 1 Luxury room for the same dates.",3,4,1,4,5,1
+"Find hotels in Panaji, check availability of 2 Deluxe rooms at Marquito's Guest House from 16-12-2026 to 18-12-2026, and then check availability of 3 Family rooms for the same dates.",3,3,1,4,4,0
+"Find hotels in Kochi, check availability of 1 Standard Sea-Facing room at Brunton Boatyard from 17-12-2026 to 19-12-2026, and then check availability of 1 Deluxe Suite for the same dates.",3,3,1,4,4,0
+"Find The Taj Mahal Palace, check availability of 1 Executive Suite from 18-12-2026 to 20-12-2026, and then check availability of 1 Grand Luxury Suite for the same dates.",3,3,1,4,4,0
+"Find hotels in Panaji, check availability of 1 Standard room at Marquito's Guest House from 19-12-2026 to 21-12-2026, and then check availability of 2 Balcony rooms for the same dates.",3,3,1,4,4,0
