@@ -80,16 +80,23 @@ flowchart TD
 
 To establish a quantitative baseline before LoRA fine-tuning `Qwen2.5-3B-Instruct`, ORLENA's ReAct tool-calling agent was evaluated across **15 single and multi-step hotel discovery and room availability queries**:
 
+### <b>Post-Fine-Tuning</b>
+
+<p align="center">
+  <img src="images/post-fine-tuning_metrics.svg" width="100%" alt="ORLENA Post-LoRA Benchmark Stats" />
+</p>
+
+<br />
+
+---
+
+<br />
+
+### <b>Pre-Fine-Tuning</b>
+
 <p align="center">
   <img src="images/pre-fine-tuning_metrics.svg" width="100%" alt="ORLENA Pre-LoRA Benchmark Stats" />
 </p>
-
-| Metric | Expected | Baseline (Pre-LoRA) | Post-LoRA Target |
-| :--- | :---: | :---: | :---: |
-| **Task Success Rate** | 100% (15/15) | **86.67%** (13/15) | **≥ 95–100%** (14–15/15) |
-| **Total Tool Calls** | 30 | **34** (+4 overrun) | **30** (0 variance) |
-| **Redundant Tool Calls** | 0 | **5** (across 4 queries) | **0** |
-| **Total ReAct Iterations** | 45 | **49** (+4 overrun) | **45** (1:1 step alignment) |
 
 ### Intent Categories
 

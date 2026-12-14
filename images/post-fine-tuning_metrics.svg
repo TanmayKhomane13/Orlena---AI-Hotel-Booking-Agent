@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 212" width="920" height="212">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#171717" />
+      <stop offset="100%" stop-color="#050505" />
+    </radialGradient>
+    <linearGradient id="orangeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ea580c" />
+      <stop offset="100%" stop-color="#fb923c" />
+    </linearGradient>
+    <filter id="neonOrangeGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="919" height="211" rx="12" fill="url(#bgGlow)" stroke="#262626" stroke-width="1" />
+
+  <line x1="296" y1="26" x2="296" y2="186" stroke="#262626" stroke-width="1" />
+  <text x="148" y="54" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, Georgia, serif" font-size="12" letter-spacing="2.2" fill="#a3a3a3">TOOL CALLS</text>
+  <text x="148" y="106" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, Georgia, serif" font-size="32" fill="#ffffff">
+    30 <tspan font-size="17" fill="#a3a3a3">/ 30</tspan>
+    <animate attributeName="opacity" values="0.35;1" dur="0.7s" fill="freeze" />
+  </text>
+  <text x="148" y="136" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, &#39;Helvetica Neue&#39;, sans-serif" font-size="12.5" fill="#fb923c">0 Overrun • 0 Redundant</text>
+  <text x="148" y="166" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, &#39;Helvetica Neue&#39;, sans-serif" font-size="11.5" fill="#737373">Down from 34 Calls (5 Redundant)</text>
+
+  <line x1="624" y1="26" x2="624" y2="186" stroke="#262626" stroke-width="1" />
+  <text x="460" y="42" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, Georgia, serif" font-size="13" letter-spacing="2.4" fill="#ffffff">TASK SUCCESS</text>
+
+  <circle cx="460" cy="108" r="46" fill="none" stroke="#262626" stroke-width="6" />
+
+  <g transform-origin="460 108">
+    <animateTransform attributeName="transform" type="scale" values="1;1.045;1" dur="3.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1; 0.4 0 0.2 1" />
+    <circle cx="460" cy="108" r="46" fill="none" stroke="url(#orangeGrad)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="289.03" stroke-dashoffset="289.03" transform="rotate(-90 460 108)" filter="url(#neonOrangeGlow)">
+      <animate attributeName="stroke-dashoffset" from="289.03" to="0" dur="1.1s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" />
+      <animate attributeName="stroke-opacity" values="0.82;1;0.82" dur="3.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1; 0.4 0 0.2 1" />
+    </circle>
+  </g>
+
+  <text x="460" y="117" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, Georgia, serif" font-size="27" fill="#ffffff">
+    100%
+    <animate attributeName="opacity" values="0.82;1;0.82" dur="3.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1; 0.4 0 0.2 1" />
+  </text>
+  <text x="460" y="176" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, &#39;Helvetica Neue&#39;, sans-serif" font-size="12" fill="#e5e5e5">15 / 15 Passed (+13.33% vs Pre-LoRA)</text>
+  <text x="460" y="195" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, &#39;Helvetica Neue&#39;, sans-serif" font-size="11" fill="#fb923c">0 Zero-Call • 0 Multi-Step Failures</text>
+
+  <text x="772" y="54" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, Georgia, serif" font-size="12" letter-spacing="2.2" fill="#a3a3a3">REACT ITERATIONS</text>
+  <text x="772" y="106" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, Georgia, serif" font-size="32" fill="#ffffff">
+    45 <tspan font-size="17" fill="#a3a3a3">/ 45</tspan>
+    <animate attributeName="opacity" values="0.35;1" dur="0.7s" fill="freeze" />
+  </text>
+  <text x="772" y="136" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, &#39;Helvetica Neue&#39;, sans-serif" font-size="12.5" fill="#fb923c">100% Exact Budget Match</text>
+  <text x="772" y="166" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, &#39;Helvetica Neue&#39;, sans-serif" font-size="11.5" fill="#737373">Down from 49 Steps (15 / 15 Exact)</text>
+</svg>
