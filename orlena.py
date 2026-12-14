@@ -27,7 +27,7 @@ INTENT_BASE = 'distilbert-base-uncased'
 ORLENA_INTENT_ROUTER = 'models/Orlena_Intent_Router_Lora'
 
 GENLLM_BASE = "Qwen/Qwen2.5-3B-Instruct"
-Orlena_Adapter = "models/Orlena_GenLLM_v1"
+Orlena_Adapter = "models/Orlena_GenLLM_v2"
 
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 embeddings = HuggingFaceEmbeddings(model_name = EMBEDDING_MODEL)
