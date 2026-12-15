@@ -115,6 +115,26 @@ To establish a quantitative baseline before LoRA fine-tuning `Qwen2.5-3B-Instruc
   <img src="images/pre-fine-tuning_metrics.svg" width="100%" alt="ORLENA Pre-LoRA Benchmark Stats" />
 </p>
 
+## Latency Benchmarks
+
+### <b>RAG Pipeline Latency (5-Run Average)</b>
+
+<p align="center">
+  <img src="images/rag_benchmark_card.svg" width="100%" alt="ORLENA RAG Latency Baseline" />
+</p>
+
+<br />
+
+---
+
+<br />
+
+### <b>SQLite Tool Retrieval Latency</b>
+
+<p align="center">
+  <img src="images/sql_latency_meter.svg" width="100%" alt="ORLENA SQL Retrieval Latency Baseline" />
+</p>
+
 ### Intent Categories
 
 | Intent | Description |

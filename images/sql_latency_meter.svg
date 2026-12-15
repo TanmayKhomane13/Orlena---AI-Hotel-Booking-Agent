@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 184" width="920" height="184">
+  <defs>
+    <style>
+      
+      text { font-family: 'Tenor Sans', 'DejaVu Sans', sans-serif; }
+    </style>
+    <radialGradient id="grokSubtle" cx="90%" cy="80%" r="65%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.07" />
+      <stop offset="60%" stop-color="#080808" stop-opacity="0" />
+      <stop offset="100%" stop-color="#050505" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="grokMultiBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d4d4d8" />
+      <stop offset="80%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#fb923c" />
+    </linearGradient>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="919" height="183" rx="12" fill="#080808" stroke="#222224" stroke-width="1" />
+  <rect x="0.5" y="0.5" width="919" height="183" rx="12" fill="url(#grokSubtle)" />
+
+  <text x="36" y="36" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="12.5" letter-spacing="2.8" fill="#f4f4f5">SQL RETRIEVAL LATENCY BASELINE</text>
+  <text x="884" y="36" text-anchor="end" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="11" letter-spacing="1.8" fill="#71717a">SQLITE • LOCAL EXECUTION</text>
+
+  <line x1="36" y1="52" x2="884" y2="52" stroke="#18181b" stroke-width="1" />
+
+  <text x="36" y="84" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="13" letter-spacing="0.6" fill="#a1a1aa">Single tool</text>
+  <rect x="200" y="76" width="430" height="4" rx="2" fill="#18181b" />
+  <rect x="200" y="76" width="54" height="4" rx="2" fill="#52525b">
+    <animate attributeName="width" from="0" to="54" dur="0.75s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" />
+  </rect>
+  <text x="884" y="85" text-anchor="end" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="17" fill="#f4f4f5">0.0002 <tspan font-size="12.5" fill="#71717a">sec</tspan></text>
+
+  <text x="36" y="121" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="13" letter-spacing="0.6" fill="#a1a1aa">Double tool</text>
+  <rect x="200" y="113" width="430" height="4" rx="2" fill="#18181b" />
+  <rect x="200" y="113" width="161" height="4" rx="2" fill="#a1a1aa">
+    <animate attributeName="width" from="0" to="161" dur="0.9s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" />
+  </rect>
+  <text x="884" y="122" text-anchor="end" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="17" fill="#f4f4f5">0.0006 <tspan font-size="12.5" fill="#71717a">sec</tspan></text>
+
+  <text x="36" y="158" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="13" letter-spacing="0.6" fill="#ffffff">Multi-tool</text>
+  <rect x="200" y="150" width="430" height="4" rx="2" fill="#18181b" />
+  <rect x="200" y="150" width="430" height="4" rx="2" fill="url(#grokMultiBar)">
+    <animate attributeName="width" from="0" to="430" dur="1.05s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" />
+  </rect>
+  <text x="884" y="159" text-anchor="end" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="17" fill="#ffffff">0.0016 <tspan font-size="12.5" fill="#fb923c">sec</tspan></text>
+</svg>

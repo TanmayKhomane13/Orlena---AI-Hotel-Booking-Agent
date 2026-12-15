@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 226" width="920" height="226">
+  <defs>
+    <style>
+      
+      text { font-family: 'Tenor Sans', 'DejaVu Sans', sans-serif; }
+    </style>
+    <radialGradient id="grokAmber" cx="85%" cy="25%" r="70%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.10" />
+      <stop offset="60%" stop-color="#080808" stop-opacity="0" />
+      <stop offset="100%" stop-color="#050505" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="grokOrangeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ea580c" />
+      <stop offset="100%" stop-color="#fb923c" />
+    </linearGradient>
+    <filter id="grokGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="919" height="225" rx="12" fill="#080808" stroke="#222224" stroke-width="1" />
+  <rect x="0.5" y="0.5" width="919" height="225" rx="12" fill="url(#grokAmber)" />
+
+  <text x="32" y="32" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="12" letter-spacing="2.8" fill="#f4f4f5">RAG LATENCY BASELINE</text>
+  <text x="888" y="32" text-anchor="end" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="11" letter-spacing="1.8" fill="#71717a">5 RUNS AVG • CHROMADB</text>
+  <line x1="32" y1="46" x2="888" y2="46" stroke="#18181b" stroke-width="1" />
+
+  <line x1="230" y1="60" x2="230" y2="206" stroke="#18181b" stroke-width="1" />
+  <line x1="460" y1="60" x2="460" y2="206" stroke="#18181b" stroke-width="1" />
+  <line x1="690" y1="60" x2="690" y2="206" stroke="#18181b" stroke-width="1" />
+
+  
+  <text x="115" y="74" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="10.5" letter-spacing="2" fill="#a1a1aa">RETRIEVAL</text>
+  <circle cx="115" cy="124" r="38" fill="none" stroke="#18181b" stroke-width="5" />
+  <circle cx="115" cy="124" r="38" fill="none" stroke="#a1a1aa" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76" transform="rotate(-90 115 124)">
+    <animate attributeName="stroke-dashoffset" from="238.76" to="229.76" dur="0.9s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" />
+  </circle>
+  <text x="115" y="129" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="15.5" fill="#f4f4f5">0.0939<tspan font-size="10" fill="#71717a">s</tspan></text>
+  <text x="115" y="182" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="11.5" fill="#a1a1aa">93.9 ms • 1.55%</text>
+  <text x="115" y="199" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="10.5" fill="#52525b">Vector Search</text>
+
+  
+  <text x="345" y="74" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="10.5" letter-spacing="2" fill="#a1a1aa">PROMPT FORMAT</text>
+  <circle cx="345" cy="124" r="38" fill="none" stroke="#18181b" stroke-width="5" />
+  <circle cx="345" cy="124" r="38" fill="none" stroke="#71717a" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76" transform="rotate(-90 345 124)">
+    <animate attributeName="stroke-dashoffset" from="238.76" to="234.26" dur="0.9s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" />
+  </circle>
+  <text x="345" y="129" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="15.5" fill="#f4f4f5">0.0012<tspan font-size="10" fill="#71717a">s</tspan></text>
+  <text x="345" y="182" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="11.5" fill="#a1a1aa">1.2 ms • 0.02%</text>
+  <text x="345" y="199" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="10.5" fill="#52525b">Context Build</text>
+
+  
+  <text x="575" y="74" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="10.5" letter-spacing="2" fill="#a1a1aa">LLM GENERATION</text>
+  <circle cx="575" cy="124" r="38" fill="none" stroke="#18181b" stroke-width="5" />
+  <circle cx="575" cy="124" r="38" fill="none" stroke="#f4f4f5" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76" transform="rotate(-90 575 124)">
+    <animate attributeName="stroke-dashoffset" from="238.76" to="3.80" dur="1.05s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" />
+  </circle>
+  <text x="575" y="129" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="15.5" fill="#ffffff">5.9729<tspan font-size="10" fill="#a1a1aa">s</tspan></text>
+  <text x="575" y="182" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="11.5" fill="#fb923c">98.41% of Total</text>
+  <text x="575" y="199" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="10.5" fill="#52525b">Local Inference</text>
+
+  
+  <text x="805" y="74" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="11" letter-spacing="2.2" fill="#fb923c">TOTAL RAG</text>
+  <circle cx="805" cy="124" r="38" fill="none" stroke="#18181b" stroke-width="5" />
+  <g transform-origin="805 124">
+    <animateTransform attributeName="transform" type="scale" values="1;1.045;1" dur="3.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1; 0.4 0 0.2 1" />
+    <circle cx="805" cy="124" r="38" fill="none" stroke="url(#grokOrangeGrad)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76" transform="rotate(-90 805 124)" filter="url(#grokGlow)">
+      <animate attributeName="stroke-dashoffset" from="238.76" to="0" dur="1.15s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" />
+    </circle>
+  </g>
+  <text x="805" y="130" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="16.5" fill="#ffffff">6.0697<tspan font-size="10.5" fill="#fb923c">s</tspan></text>
+  <text x="805" y="182" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="11.5" fill="#e4e4e7">End-to-End Avg</text>
+  <text x="805" y="199" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="10.5" fill="#71717a">5 Runs Captured</text>
+</svg>
