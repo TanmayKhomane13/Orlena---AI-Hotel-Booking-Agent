@@ -14,7 +14,7 @@ from peft import PeftModel
 
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
-from tools import search_hotels, check_availability, get_room_price, book_room
+from tools import search_hotels, check_availability, get_room_price, book_room, confirm_booking
 
 from prompts import (
     RAG_PROMPT_TEMPLATE,
@@ -44,7 +44,7 @@ device = torch.device(
 # ------ 4. Load Models ----------------
 # ORLENA INTENT ROUTER
 print("Loading ORLENA Intent Router.....")
-intent_tokenizer = AutoTokenizer.from_pretrained(INTENT_BASE)
+intent_tokenizer = AutoTokenizer.from_pretrained(INTENT_BASE, local_files_only = True)
 intent_base_model = AutoModelForSequenceClassification.from_pretrained(INTENT_BASE, num_labels = 4)
 orlena_intent_router = PeftModel.from_pretrained(
     intent_base_model,
@@ -307,18 +307,50 @@ def agent(user_query):
         try:
             result = available_tools[action].invoke(arguments)
 
-            history.append({
-                "action": action,
-                "arguments": arguments,
-                "observation": result
-            })
-
             yield {
                 "type": "activity",
                 "stage": "executing",
                 "status": "done",
                 "title": "Executing selected tool...."
             }
+
+            # 7. Handle booking confirmation
+            if (
+                action == "book_room"
+                and isinstance(result, dict)
+                and result.get("status") == "awaiting_confirmation"
+            ):
+                booking_details = result["booking_details"]
+
+                # Pause agent and request user confirmation
+                user_decision = yield {
+                    "type": "confirmation",
+                    "booking_details": booking_details
+                }
+
+                if user_decision == "confirm":
+                    # Complete booking after confirmation
+                    result = confirm_booking(booking_details)
+
+                elif user_decision == "cancel":
+                    result = {
+                        "status": "cancelled",
+                        "message": "Booking Cancelled."
+                    }
+
+                else:
+                    yield {
+                        "type": "response",
+                        "content": "Invalid booking confirmation decision."
+                    }
+                    return
+
+            # 8. Store tool observation
+            history.append({
+                "action": action,
+                "arguments": arguments,
+                "observation": result
+            })
 
         except Exception as error:
 
