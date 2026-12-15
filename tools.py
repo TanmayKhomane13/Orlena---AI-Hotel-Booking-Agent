@@ -208,17 +208,16 @@ def book_room(
     rooms_required: int = 1
 ):
     """
-    Book a specified number of rooms at a hotel for a date range.
+    Prepare a room booking request after checking availability.
 
     Use this tool only when the user explicitly requests a booking.
-    Do not use it for availability checks.
-
-    Checks availability, creates a booking, and updates room inventory.
+    Does not create a booking or update inventory.
     Dates must be in DD-MM-YYYY format.
     Rooms required defaults to 1.
     """
 
     try:
+        # 1. Validate dates
         check_in = datetime.strptime(
             check_in, "%d-%m-%Y"
         ).date().isoformat()
@@ -230,9 +229,14 @@ def book_room(
         if check_out <= check_in:
             return {"error": "Check-out must be afer check-in."}
 
+        if rooms_required < 1:
+            return {
+                "error": "At least one room must be requested."
+            }
+
         with get_connection() as conn:
 
-            # Find room category
+            # 2. Find room category
             query = """
             SELECT rt.room_type_id, rt.room_name, h.hotel_name
             FROM hotels h
@@ -254,32 +258,128 @@ def book_room(
 
             room_type_id, room_name, hotel_name = result
 
-            # Check availability
+            # 3. Check availability and retrieve prices
             query = """
-            SELECT available_rooms
+            SELECT date, available_rooms, price_per_night
             FROM room_inventory
             WHERE room_type_id = ?
             AND date >= ?
             AND date < ?
+            ORDER BY date
             """
 
-            cursor = conn.execute(
+            availability = conn.execute(
                 query,
                 (room_type_id, check_in, check_out)
-            )
+            ).fetchall()
 
-            availability = cursor.fetchall()
+            # 4. Validate inventory for every night
+            check_in_date = datetime.strptime(
+                check_in, "%Y-%m-%d"
+            ).date()
 
-            if not availability:
-                return {"message": "No inventory found for the requested dates."}
+            check_out_date = datetime.strptime(
+                check_out, "%Y-%m-%d"
+            ).date()
 
-            if any(row[0] < rooms_required for row in availability):
+            nights = (check_out_date - check_in_date).days
+
+            if len(availability) != nights:
+                return {
+                    "available": False,
+                    "message": "Complete inventory was not found for the requested dates."
+                }
+
+            if any(row[1] < rooms_required for row in availability):
                 return {
                     "available": False,
                     "message": "Insufficient rooms available."
                 }
 
-            # Create booking 
+            # 5. Calculate estimated total price
+            total_price = sum(row[2] for row in availability) * rooms_required
+
+            # 6. Return booking details for confirmation
+            return {
+                "status": "awaiting_confirmation",
+                "booking_details": {
+                    "room_type_id": room_type_id,
+                    "hotel": hotel_name,
+                    "room_type": room_name,
+                    "check_in": check_in,
+                    "check_out": check_out,
+                    "rooms_required": rooms_required,
+                    "nights": nights,
+                    "total_price": total_price
+                },
+                "message": "Availability confirmed. Awaiting user confirmation."
+            }
+
+    except ValueError:
+        return {"error": "Invalid date format. Use DD-MM-YYYY."}
+
+    except Exception as e:
+        return {"error": f"Booking failed: {str(e)}"}
+
+def confirm_booking(booking_details):
+    """
+    Complete a prepared booking after explicit user confirmation.
+    Rechecks availability and current pricing before updating inventory.
+    """
+
+    try:
+        room_type_id = booking_details["room_type_id"]
+        check_in = booking_details["check_in"]
+        check_out = booking_details["check_out"]
+        rooms_required = booking_details["rooms_required"]
+
+        with get_connection() as conn:
+
+            # Begin transaction and acquire write lock
+            conn.execute("BEGIN IMMEDIATE")
+
+            # 1. Recheck availability and current prices
+            query = """
+            SELECT date, available_rooms, price_per_night
+            FROM room_inventory
+            WHERE room_type_id = ?
+            AND date >= ?
+            AND date < ?
+            ORDER BY date
+            """
+
+            availability = conn.execute(
+                query,
+                (room_type_id, check_in, check_out)
+            ).fetchall()
+
+            # 2. Validate inventory for every night
+            check_in_date = datetime.strptime(
+                check_in, "%Y-%m-%d"
+            ).date()
+            
+            check_out_date = datetime.strptime(
+                check_out, "%Y-%m-%d"
+            ).date()
+
+            nights = (check_out_date - check_in_date).days
+
+            if len(availability) != nights:
+                return {
+                    "status": "failed",
+                    "message": "Booking failed! Inventory is incomplete or has changed."
+                }
+
+            if any(row[1] < rooms_required for row in availability):
+                return {
+                    "status": "failed",
+                    "message": "Booking failed! Requested rooms are no longer available."
+                }
+
+            # 3. Calculate current total price
+            total_price = (row[2] for row in availability) * rooms_required
+
+            # 4. Create booking
             cursor = conn.execute(
                 """
                 INSERT INTO bookings (
@@ -290,11 +390,17 @@ def book_room(
                 )
                 VALUES (?, ?, ?, ?)
                 """,
-                (room_type_id, check_in, check_out, rooms_required)
+                (
+                    room_type_id,
+                    check_in,
+                    check_out,
+                    rooms_required
+                )
             )
 
             booking_id = cursor.lastrowid
 
+            # 5. Update inventory
             conn.execute(
                 """
                 UPDATE room_inventory
@@ -303,22 +409,29 @@ def book_room(
                 AND date >= ?
                 AND date < ?
                 """,
-                (rooms_required, room_type_id, check_in, check_out)
+                (
+                    rooms_required,
+                    room_type_id,
+                    check_in,
+                    check_out
+                )
             )
 
+            # 6. Return booking result
             return {
+                "status": "confirmed",
                 "booking_id": booking_id,
-                "hotel": hotel_name,
-                "room_type": room_name,
+                "hotel": booking_details["hotel"],
+                "room_type": booking_details["room_type"],
                 "check_in": check_in,
                 "check_out": check_out,
                 "rooms_booked": rooms_required,
-                "status": "Confirmed",
+                "total_price": total_price,
                 "message": "Booking confirmed successfully."
             }
 
-    except ValueError:
-        return {"error": "Invalid date format. Use DD-MM-YYYY."}
-
     except Exception as e:
-        return {"error": f"Booking failed: {str(e)}"}
+        return {
+            "status": "failed",
+            "message": f"Booking failed: {str(e)}"
+        }
