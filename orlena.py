@@ -1,5 +1,6 @@
 # ------ 1. Imports --------------------
 import os
+import time
 import json
 import traceback
 
@@ -117,6 +118,7 @@ vector_db = Chroma(
 
 def generate_rag_answer(question: str):
     """Retrieve hotel information and generate a grounded answer."""
+    rag_start = time.perf_counter()
     # 1. Retrieving Chunks
     yield {
         "type": "activity",
@@ -125,10 +127,12 @@ def generate_rag_answer(question: str):
         "title": "Retrieving relevant chunks......"
     }
 
+    retrieval_start = time.perf_counter()
     retrieved_docs = vector_db.similarity_search(
         question,
         k=10
     )
+    retrieval_time = time.perf_counter() - retrieval_start
 
     yield {
         "type": "activity",
@@ -159,7 +163,9 @@ def generate_rag_answer(question: str):
             "content": "I couldn't find relevant information in the hotel knowledge base."
 
         }
+        return
 
+    prompt_start = time.perf_counter()
     prompt = RAG_PROMPT_TEMPLATE.format(
         retrieved_context=context,
         user_question=question
@@ -175,9 +181,24 @@ def generate_rag_answer(question: str):
         add_generation_prompt=True
     )
 
+    prompt_time = time.perf_counter() - prompt_start
+
+    generation_start = time.perf_counter()
     response = generator(formatted_prompt)
+    generation_time = time.perf_counter() - generation_start
 
     answer = response[0]["generated_text"].strip()
+
+    total_time = time.perf_counter() - rag_start
+
+    print("\n========== RAG LATENCY ==========")
+    print(f"Retrieval Latency       : {retrieval_time:.4f} sec")
+    print(f"Prompt Formatting       : {prompt_time:.4f} sec")
+    print(f"LLM Generation          : {generation_time:.4f} sec")
+    print("---------------------------------")
+    print(f"Total RAG Latency       : {total_time:.4f} sec")
+    print(f"Retrieved Chunks        : {len(retrieved_docs)}")
+    print("=================================\n")
 
     yield {
         "type": "response",
