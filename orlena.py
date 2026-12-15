@@ -331,6 +331,7 @@ def agent(user_query):
                 if user_decision == "confirm":
                     # Complete booking after confirmation
                     result = confirm_booking(booking_details)
+                    print("\nCONFIRM BOOKING RESULT:", result)
 
                 elif user_decision == "cancel":
                     result = {
@@ -399,8 +400,10 @@ def handle_message(message: str):
             }
 
         elif intent == "TOOL_CALLING":
-            answer = agent(message)
-            yield from agent(message)
+            yield {
+                "type": "agent",
+                "generator": agent(message)
+            }
 
         elif intent == "OUT_OF_SCOPE":
             yield {
