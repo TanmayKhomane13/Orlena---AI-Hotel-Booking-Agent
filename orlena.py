@@ -18,6 +18,8 @@ from langchain_chroma import Chroma
 from tools import search_hotels, check_availability, get_room_price, book_room, confirm_booking
 
 from prompts import (
+    GENERAL_PROMPT_TEMPLATE,
+    OUT_OF_SCOPE_PROMPT_TEMPLATE,
     RAG_PROMPT_TEMPLATE,
     ReAct_Prompt_Template
 )
@@ -415,9 +417,23 @@ def handle_message(message: str):
             yield from generate_rag_answer(message)
 
         elif intent == "GENERAL":
+            prompt = GENERAL_PROMPT_TEMPLATE.format(
+                user_question = message
+            )
+
+            messages = [{"role": "user", "content": prompt}]
+
+            formatted_prompt = genLLM_tokenizer.apply_chat_template(
+                messages,
+                tokenize = False,
+                add_generation_prompt = True
+            )
+
+            answer = generate_response(formatted_prompt)
+
             yield {
                 "type": "response",
-                "content": "Hello! I'm ORLENA, your AI hotel discovery and booking assistant."
+                "content": answer
             }
 
         elif intent == "TOOL_CALLING":
@@ -427,9 +443,23 @@ def handle_message(message: str):
             }
 
         elif intent == "OUT_OF_SCOPE":
+            prompt = OUT_OF_SCOPE_PROMPT_TEMPLATE.format(
+                user_question = message
+            )
+
+            messages = [{"role": "user", "content": prompt}]
+
+            formatted_prompt = genLLM_tokenizer.apply_chat_template(
+                messages,
+                tokenize = False,
+                add_generation_prompt = True
+            )
+
+            answer = generate_response(formatted_prompt)
+
             yield {
                 "type": "response",
-                "content": "I'm sorry, I can only assist with hotel-related queries."
+                "content": answer
             }
 
     except Exception:
