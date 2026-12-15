@@ -1,4 +1,6 @@
+import time
 from datetime import datetime
+
 from typing import Optional
 
 from langchain_core.tools import tool
@@ -51,9 +53,12 @@ def search_hotels(
     try:
         with get_connection() as conn:
             cursor = conn.cursor()
+
+            start_time = time.perf_counter()
             cursor.execute(query, params)
 
             rows = cursor.fetchall()
+            sql_latency = time.perf_counter() - start_time
             columns = [description[0] for description in cursor.description]
 
             results = [
@@ -61,6 +66,7 @@ def search_hotels(
                 for row in rows
             ]
 
+            print(f"SQL Retrieval Latency: {sql_latency:.4f} seconds")
             return results if results else {
                 "message": "No matching hotels found."
             }
@@ -114,6 +120,7 @@ def check_availability(
         with get_connection() as conn:
             cursor = conn.cursor()
 
+            start_time = time.perf_counter()
             cursor.execute(
                 query,
                 (
@@ -125,6 +132,7 @@ def check_availability(
             )
 
             results = cursor.fetchall()
+            sql_latency = time.perf_counter() - start_time
 
         if not results:
             return {
@@ -135,6 +143,8 @@ def check_availability(
         available = all(
             row[0] >= rooms_required for row in results
         )
+
+        print(f"SQL Retrieval Latency: {sql_latency:.4f} seconds")
 
         return {
             "available": available,
@@ -180,15 +190,20 @@ def get_room_price(
 
         with get_connection() as conn:
             cursor = conn.cursor()
+
+            start_time = time.perf_counter()
             cursor.execute(
                 query,
                 (f"%{hotel_name}%", f"%{room_name}%")
             )
             result = cursor.fetchone()
+            sql_latency = time.perf_counter() - start_time
 
         if not result:
             return {"message": "No matching hotel or room category found."}
 
+        print(f"SQL Retrieval Latency: {sql_latency:.4f} seconds")
+        
         return {
             "hotel": result[0],
             "room_type": result[1],
