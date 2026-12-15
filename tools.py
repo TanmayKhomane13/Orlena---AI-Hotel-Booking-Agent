@@ -377,7 +377,7 @@ def confirm_booking(booking_details):
                 }
 
             # 3. Calculate current total price
-            total_price = (row[2] for row in availability) * rooms_required
+            total_price = sum([row[2] for row in availability]) * rooms_required
 
             # 4. Create booking
             cursor = conn.execute(
