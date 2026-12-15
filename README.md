@@ -127,8 +127,6 @@ To establish a quantitative baseline before LoRA fine-tuning `Qwen2.5-3B-Instruc
 
 ---
 
-<br />
-
 ### <b>SQLite Tool Retrieval Latency</b>
 
 <p align="center">
