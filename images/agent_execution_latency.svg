@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 264" width="920" height="264">
+  <defs>
+    <style>
+      
+    </style>
+    <radialGradient id="charcoalOrangeGlow" cx="18%" cy="50%" r="52%">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.09" />
+      <stop offset="100%" stop-color="#111111" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  
+  <rect x="0.5" y="0.5" width="919" height="263" rx="12" fill="#111111" stroke="#242426" stroke-width="1" />
+  <rect x="0.5" y="0.5" width="919" height="263" rx="12" fill="url(#charcoalOrangeGlow)" />
+
+  
+  <circle cx="170" cy="132" r="62" fill="none" stroke="#1e1e21" stroke-width="8" />
+
+  <g transform-origin="170 132">
+    <animateTransform attributeName="transform" type="scale" values="1;1.025;1" dur="4s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1; 0.4 0 0.2 1" />
+
+    
+    <circle cx="170" cy="132" r="62" fill="none" stroke="#52525b" stroke-width="8" stroke-linecap="round" stroke-dasharray="71.7 389.56" stroke-dashoffset="0" transform="rotate(-90 170 132)">
+      <animate attributeName="stroke-dasharray" from="0 389.56" to="71.7 389.56" dur="0.8s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" />
+    </circle>
+
+    
+    <circle cx="170" cy="132" r="62" fill="none" stroke="#ea580c" stroke-width="8" stroke-linecap="round" stroke-dasharray="139.9 389.56" stroke-dashoffset="-75.7" transform="rotate(-90 170 132)">
+      <animate attributeName="stroke-dasharray" from="0 389.56" to="139.9 389.56" dur="0.95s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" />
+    </circle>
+
+    
+    <circle cx="170" cy="132" r="62" fill="none" stroke="#fb923c" stroke-width="8" stroke-linecap="round" stroke-dasharray="166.0 389.56" stroke-dashoffset="-219.6" transform="rotate(-90 170 132)">
+      <animate attributeName="stroke-dasharray" from="0 389.56" to="166.0 389.56" dur="1.1s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" />
+    </circle>
+  </g>
+
+  
+  <text x="170" y="122" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="10" letter-spacing="2" fill="#a1a1aa">3-TIER AVG</text>
+  <text x="170" y="145" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="21" fill="#ffffff">27.46<tspan font-size="12" fill="#fb923c">s</tspan></text>
+  <text x="170" y="162" text-anchor="middle" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="9.5" letter-spacing="1.4" fill="#71717a">AGENT LOOP</text>
+
+  
+  <line x1="336" y1="24" x2="336" y2="240" stroke="#202023" stroke-width="1" />
+
+  
+  <text x="372" y="38" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="12" letter-spacing="2.6" fill="#f4f4f5">AGENT EXECUTION LATENCY</text>
+  <text x="884" y="38" text-anchor="end" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="10.5" letter-spacing="1.8" fill="#fb923c">3 RUNS / TIER • AVG</text>
+  <line x1="372" y1="50" x2="884" y2="50" stroke="#202023" stroke-width="1" />
+
+  
+  <circle cx="378" cy="82" r="4.5" fill="#52525b" />
+  <text x="394" y="86" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="14" fill="#e4e4e7">Single - Tool Execution</text>
+  <text x="394" y="104" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="11" fill="#71717a">15.6432s  •  16.3225s  •  16.0467s</text>
+  <text x="884" y="85" text-anchor="end" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="18.5" fill="#ffffff">16.0041 <tspan font-size="12" fill="#a1a1aa">sec</tspan></text>
+  <text x="884" y="103" text-anchor="end" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="10" letter-spacing="1.6" fill="#71717a">AVERAGE</text>
+
+  <line x1="372" y1="118" x2="884" y2="118" stroke="#1a1a1d" stroke-width="1" />
+
+  
+  <circle cx="378" cy="146" r="4.5" fill="#ea580c" />
+  <text x="394" y="150" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="14" fill="#f4f4f5">Double - Tool Execution</text>
+  <text x="394" y="168" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="11" fill="#71717a">29.6792s  •  31.1459s  •  30.4375s</text>
+  <text x="884" y="149" text-anchor="end" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="18.5" fill="#ffffff">30.4209 <tspan font-size="12" fill="#ea580c">sec</tspan></text>
+  <text x="884" y="167" text-anchor="end" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="10" letter-spacing="1.6" fill="#a1a1aa">AVERAGE</text>
+
+  <line x1="372" y1="182" x2="884" y2="182" stroke="#1a1a1d" stroke-width="1" />
+
+  
+  <circle cx="378" cy="210" r="4.5" fill="#fb923c" />
+  <text x="394" y="214" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="14" fill="#ffffff">Multi - Tool Execution</text>
+  <text x="394" y="232" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="11" fill="#a1a1aa">33.1200s  •  42.5933s  •  32.1200s</text>
+  <text x="884" y="213" text-anchor="end" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="19" fill="#ffffff">35.9444 <tspan font-size="12" fill="#fb923c">sec</tspan></text>
+  <text x="884" y="231" text-anchor="end" font-family="&#39;Tenor Sans&#39;, sans-serif" font-size="10" letter-spacing="1.6" fill="#fb923c">AVERAGE</text>
+</svg>
