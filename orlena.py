@@ -226,7 +226,12 @@ ReAct_Prompt = ReAct_Prompt_Template.format(
 )
 
 # ============= ORLENA Agent ==================================
+def log_agent_latency(agent_start):
+    agent_latency = time.perf_counter() - agent_start
+    print(f"\nTotal Agent Execution Time: {agent_latency:.4f} sec")
+
 def agent(user_query):
+    agent_start = time.perf_counter()
     max_steps = 5
     history = []
 
@@ -275,6 +280,8 @@ def agent(user_query):
         try:
             decision = json.loads(response)
         except json.JSONDecodeError:
+            log_agent_latency(agent_start)
+
             yield {
                 "type": "response",
                 "content": "Couldn't process this. Try again."
@@ -296,6 +303,8 @@ def agent(user_query):
                 "No answer provided."
             )
 
+            log_agent_latency(agent_start)
+
             yield {
                 "type": "response",
                 "content": final_answer
@@ -304,6 +313,8 @@ def agent(user_query):
 
         # 5. Validate selected tool
         if action not in available_tools:
+            log_agent_latency(agent_start)
+
             yield {
                 "type": "response",
                 "content": "Tool not unavailable."
@@ -313,6 +324,8 @@ def agent(user_query):
         arguments = decision.get("arguments", {})
 
         if not isinstance(arguments, dict):
+            log_agent_latency(agent_start)
+
             yield {
                 "type": "response",
                 "content": "The agent extracted invalid tool arguments."
@@ -363,6 +376,8 @@ def agent(user_query):
                     }
 
                 else:
+                    log_agent_latency(agent_start)
+
                     yield {
                         "type": "response",
                         "content": "Invalid booking confirmation decision."
@@ -390,6 +405,7 @@ def agent(user_query):
                 "status": "done",
                 "title": "Executing selected tool...."
             }
+    log_agent_latency(agent_start)
 
     yield {
         "type": "response",
