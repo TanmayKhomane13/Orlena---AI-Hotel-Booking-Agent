@@ -157,42 +157,77 @@ To establish a quantitative baseline before LoRA fine-tuning `Qwen2.5-3B-Instruc
 
 <div align="center">
 
-<p>
-  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/Gradio-F97316?style=for-the-badge&logo=gradio&logoColor=white" alt="Gradio" />
-  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch" />
-  <img src="https://img.shields.io/badge/Hugging_Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Hugging Face" />
-  <img src="https://img.shields.io/badge/Transformers-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Transformers" />
-  <img src="https://img.shields.io/badge/PEFT%20%7C%20LoRA-7952B3?style=for-the-badge" alt="PEFT LoRA" />
-</p>
-
-<p>
-  <img src="https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white" alt="LangChain" />
-  <img src="https://img.shields.io/badge/ChromaDB-FF6F61?style=for-the-badge" alt="ChromaDB" />
-  <img src="https://img.shields.io/badge/Sentence_Transformers-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Sentence Transformers" />
-  <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
-  <img src="https://img.shields.io/badge/Qwen2.5--3B-6366F1?style=for-the-badge" alt="Qwen2.5-3B-Instruct" />
-</p>
+<table align="center">
+  <tr>
+    <td align="center" width="105">
+      <a href="https://www.python.org/">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" width="38" height="38" alt="Python" />
+      </a>
+      <br /><sub>Python</sub>
+    </td>
+    <td align="center" width="105">
+      <a href="https://pytorch.org/">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pytorch/pytorch-original.svg" width="38" height="38" alt="PyTorch" />
+      </a>
+      <br /><sub>PyTorch</sub>
+    </td>
+    <td align="center" width="105">
+      <a href="https://huggingface.co/">
+        <img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" width="38" height="38" alt="Hugging Face" />
+      </a>
+      <br /><sub>Hugging Face</sub>
+    </td>
+    <td align="center" width="105">
+      <a href="https://www.langchain.com/">
+        <img src="https://cdn.simpleicons.org/langchain/2FA48A" width="38" height="38" alt="LangChain" />
+      </a>
+      <br /><sub>LangChain</sub>
+    </td>
+    <td align="center" width="105">
+      <a href="https://www.trychroma.com/">
+        <img src="https://avatars.githubusercontent.com/u/105881770?s=200&v=4" width="38" height="38" alt="ChromaDB" />
+      </a>
+      <br /><sub>ChromaDB</sub>
+    </td>
+    <td align="center" width="105">
+      <a href="https://www.gradio.app/">
+        <img src="https://cdn.simpleicons.org/gradio/F97316" width="38" height="38" alt="Gradio" />
+      </a>
+      <br /><sub>Gradio</sub>
+    </td>
+    <td align="center" width="105">
+      <a href="https://www.sqlite.org/">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/sqlite/sqlite-original.svg" width="38" height="38" alt="SQLite" />
+      </a>
+      <br /><sub>SQLite</sub>
+    </td>
+  </tr>
+</table>
 
 </div>
 
 ## Project Structure
 
 ```text
-ORLENA/
-├── data/
-│   └── Hotel_PDFs/                  # Static hotel knowledge-base PDFs
+Orlena---AI-Hotel-Booking-Agent/
+├── data/                                 # Static hotel knowledge-base PDFs and model-training datasets
+├── images/                               # Benchmark & latency SVG cards
 ├── models/
-│   └── Orlena_Intent_Router_Lora/   # Fine-tuned LoRA intent classifier adapter
+│   ├── Orlena_GenLLM_v2/                 # Fine-tuned generative LLM
+│   └── Orlena_Intent_Router_Lora/        # Fine-tuned LoRA intent classifier adapter
 ├── notebooks/
-│   └── hotel_document_ingestion.ipynb
-├── Orlena_KB/                       # Persisted ChromaDB vector store
-├── app.py                           # Gradio chat interface
-├── orlena.py                        # Core AI pipeline, routing, and tools
-├── prompts.py                       # LLM system and tool prompt templates
-├── database.py                      # SQLite connection and schema initialization
-├── schema.sql                       # Relational database schema
-├── seed_db.py                       # Demo hotel and room-type seeding script
+│   ├── 1. Orlena_Intent_Router.ipynb     # Intent router fine-tuning notebook
+│   ├── 2. Document_Ingestion.ipynb       # PDF chunking & ChromaDB ingestion
+│   └── 3. Orlena_GenLLM.ipynb            # Generative LLM fine-tuning notebook
+├── Orlena_KB/                            # Persisted ChromaDB vector store
+├── screenshots/                          # Application UI previews
+├── app.py                                # Gradio chat interface
+├── database.py                           # SQLite connection and schema initialization
+├── orlena.py                             # Core AI pipeline and agent routing
+├── prompts.py                            # LLM system and tool prompt templates
+├── schema.sql                            # Relational database schema
+├── seed_db.py                            # Demo hotel and room-type seeding script
+├── tools.py                              # Structured SQLite & RAG tool definitions
 ├── requirements.txt
 └── README.md
 ```
