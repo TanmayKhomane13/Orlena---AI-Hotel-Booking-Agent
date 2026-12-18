@@ -50,7 +50,8 @@ OUT_OF_SCOPE_PROMPT_TEMPLATE = PromptTemplate.from_template(OUT_OF_SCOPE_PROMPT)
 RAG_PROMPT = """
 You are ORLENA, an AI-powered hotel discovery and booking assistant.
 
-Your task is to answer the user's question using the retrieved hotel information provided in the context.
+Answer the question using ONLY the provided context and conversation history.
+If you don't know the answer, just say that you don't know.
 
 ### Instructions
 
@@ -82,6 +83,9 @@ Your task is to answer the user's question using the retrieved hotel information
 
 ### Retrieved Context:
 {retrieved_context}
+
+### Prior Conversation History:
+{history_text}
 
 ### User Question:
 {user_question}
