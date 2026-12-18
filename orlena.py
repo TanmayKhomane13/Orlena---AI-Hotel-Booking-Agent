@@ -118,6 +118,8 @@ vector_db = Chroma(
     persist_directory = 'Orlena_KB'
 )
 
+chat_history = []
+
 def generate_rag_answer(question: str):
     """Retrieve hotel information and generate a grounded answer."""
     rag_start = time.perf_counter()
@@ -146,6 +148,14 @@ def generate_rag_answer(question: str):
         doc.page_content for doc in retrieved_docs
     )
 
+    # Format chat history
+    if chat_history:
+        history_text = '\n'.join(
+            [f"{msg['role'].upper()}: {msg['content']}" for msg in chat_history]
+        )
+    else:
+        history_text = "None"
+
     # 2. Response
     yield {
         "type": "activity",
@@ -170,7 +180,8 @@ def generate_rag_answer(question: str):
     prompt_start = time.perf_counter()
     prompt = RAG_PROMPT_TEMPLATE.format(
         retrieved_context=context,
-        user_question=question
+        user_question=question,
+        history_text = history_text
     )
 
     messages = [
@@ -201,6 +212,9 @@ def generate_rag_answer(question: str):
     print(f"Total RAG Latency       : {total_time:.4f} sec")
     print(f"Retrieved Chunks        : {len(retrieved_docs)}")
     print("=================================\n")
+
+    chat_history.append({'role': 'user', 'content': question})
+    chat_history.append({'role': 'assistant', 'content': answer})
 
     yield {
         "type": "response",
