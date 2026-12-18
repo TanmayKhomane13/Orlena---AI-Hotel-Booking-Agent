@@ -1,7 +1,8 @@
 models
 *.db
 __pycache__/
-*.DS_Store
+.DS_Store
+**/.DS_Store
 debug.py
 .gradio
 Orlena_KB/
