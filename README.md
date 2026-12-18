@@ -289,6 +289,29 @@ Orlena---AI-Hotel-Booking-Agent/
 
 ---
 
-## Project Status
+## Current Scope & Known Limitations
 
-ORLENA is under active development. The current MVP implements intent-based routing, RAG-backed hotel Q&A, and SQLite-backed hotel discovery, with real-time availability, pricing, and end-to-end booking workflows planned for upcoming iterations.
+### 1. Conversation History and Session Management
+- RAG conversation history is maintained using an in-memory Python list.
+- The current implementation is designed for local, single-user usage.
+- Conversation history is shared across active sessions because it is not isolated per user or Gradio session.
+- History is not persisted and is cleared when the application restarts.
+
+### 2. Mixed-Intent Queries
+- ORLENA currently classifies each user query into a single intent: `GENERAL`, `RAG_QUERY`, `TOOL_CALLING`, or `OUT_OF_SCOPE`.
+- Each query is routed to its corresponding workflow independently.
+- Queries requiring multiple workflows in a single request are not currently supported.
+
+**Example:**
+"Find me hotels in Mumbai and give me information about Taj Hotel."
+
+This request requires both structured database retrieval (hotel discovery) and knowledge-base retrieval (hotel information). The current intent-routing architecture cannot reliably execute and combine both workflows in one response.
+
+Users should submit such requests as separate queries for now.
+
+---
+
+> [!WARNING]
+> **Current Implementation Scope**
+>
+> ORLENA is currently designed as a local, single-user application. Session-isolated conversation history, persistent chat storage, and mixed-intent query orchestration are not supported in the current implementation.
