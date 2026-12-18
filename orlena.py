@@ -23,6 +23,11 @@ from prompts import (
     RAG_PROMPT_TEMPLATE,
     ReAct_Prompt_Template
 )
+
+from helpers import (
+    display_all_kb_chunks,
+    display_retrieved_chunks
+)
 # --------------------------------------
 
 # ------ 2. Paths ----------------------
@@ -118,6 +123,8 @@ vector_db = Chroma(
     persist_directory = 'Orlena_KB'
 )
 
+display_all_kb_chunks(vector_db)
+
 chat_history = []
 
 def generate_rag_answer(question: str):
@@ -137,6 +144,8 @@ def generate_rag_answer(question: str):
         k=10
     )
     retrieval_time = time.perf_counter() - retrieval_start
+
+    display_retrieved_chunks(retrieved_docs)
 
     yield {
         "type": "activity",
