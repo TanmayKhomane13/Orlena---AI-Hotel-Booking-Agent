@@ -1,0 +1,23 @@
+question_id,question,supporting_evidence,LLM Response,Precision@K,Recall@K
+Q01,What are the standard check-in and check-out times at The Taj Mahal Palace?,Standard Check-in Time: From 2:00 PM onward. Standard Check-out Time: Until 12:00 PM (noon).,"Standard Check-in Time: From 2:00 PM (14:00) onward.
+Standard Check-out Time: Listed as 11:00 AM on most booking portals (some portals list 12:00 PM noon). Guests should confirm exact check-out timing on their booking confirmation.",10%,100%
+Q02,"What are the documented contact details, specifically the official hotel email, for Brunton Boatyard – CGH Earth",Hotel Email: bruntonboatyard@cghearth.com,"Contact Information for Brunton Boatyard – CGH Earth:
+Official Website: https://www.cghearth.com/brunton-boatyard
+Hotel Email: bruntonboatyard@cghearth.com",10%,100%
+Q03,How many guest rooms does Marquito's Guest House approximately have?,"modest, laid-back lodging with approximately 12 guest rooms","According to the retrieved context, Marquito's Guest House offers approximately 12 compact, individually laid-out rooms.",20%,100%
+Q04,What is the name of the poolside lounge at The Taj Mahal Palace?,"accompanied by Aquarius, a resident-only outdoor poolside lounge.",The retrieved context does not contain information about the poolside lounge at The Taj Mahal Palace. I cannot provide that detail from the available data.,0%,0%
+Q05,What is the name of the bar and lounge at Brunton Boatyard – CGH Earth?,The Armoury serves as the hotel's cosy bar and lounge,"The retrieved context indicates that Brunton Boatyard – CGH Earth has The Armoury, a bar and lounge.",10%,100%
+Q06,What is the telephone number for Marquito's Guest House?,Telephone: +91 90752 04937,Telephone: +91 90752 04937,10%,100%
+Q07,"Summarize the room category descriptions, square-footage details, and window/balcony views recorded in the Brunton Boatyard – CGH Earth profile.",high-ceilinged rooms and suites... Standard Non Sea-Facing... Standard Sea-Facing... Deluxe Sea-Facing Suite... Heritage Harbour Presidential Suite,"Key Room Categories at Brunton Boatyard – CGH Earth:
+Standard Non Sea-Facing Room: 37 m² (396 sq ft) — Private waterfront balcony and quiet heritage-style design.
+Heritage Harbour Presidential Suite: 62 m² (667 sq ft) — Representative top-tier suite configuration with expansive views.
+Double Room with Balcony: 31 m² (334 sq ft) — Upgraded room featuring private outdoor balcony access.
+Family / Triple Room: 35 m² (378 sq ft) — Suitable for multiple guests with amenities including a high-ceilinged heritage architecture space.
+3.3 Deluxe Sea-Facing Suite: 53 m² (567 sq ft) — Expansive waterfront suite offering separate living, dining, and sleeping quarters with sweeping views of the harbour.
+3.4 Family / Triple Room: 35 m² (378 sq ft) — Suitable for multiple guests with amenities including a high-ceilinged heritage architecture space.
+3.4 Heritage Harbour Presidential Suite: 62 m² (667 sq ft) — Representational sample configuration for the property's highest-tier suites.",60%,50%
+Q08,"How far is Marquito's Guest House from the nearby airports and railway station, and what airport transfer options exist?","29 km (35-45 minutes... GOI), 35 km (GOX)... Airport shuttle or taxi transfers... additional surcharge",The retrieved context for Marquito's Guest House does not include airport or station proximity information. I cannot provide that data from the available details.,0%,0%
+Q09,"What is the spa age restriction at The Taj Mahal Palace, and how is it reiterated in the policies?",Guests under 16 years of age are not permitted in the spa facilities.,The retrieved context states that the spa age restriction at The Taj Mahal Palace is Guests under 16 years of age are not permitted in the spa facilities.,20%,100%
+Q10,"According to the Brunton Boatyard – CGH Earth reference guide, what are the documented cancellation and refund terms?",Free cancellation 24-72h varies by rate/channel; peak/advance may be non-refundable,"According to the retrieved context, cancellation and refund policy details for Brunton Boatyard – CGH Earth are as follows:
+Cancellation windows vary by rate plan and booking channel (some listings cite free cancellation up to 24 or 72 hours prior to arrival).
+Advance-purchase or peak-season reservations may carry stricter non-refundable terms; guests should verify exact conditions at booking.",10%,100%
