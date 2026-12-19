@@ -25,7 +25,6 @@ from prompts import (
 )
 
 from helpers import (
-    display_all_kb_chunks,
     display_retrieved_chunks
 )
 # --------------------------------------
@@ -122,8 +121,6 @@ vector_db = Chroma(
     embedding_function = embeddings,
     persist_directory = 'Orlena_KB'
 )
-
-display_all_kb_chunks(vector_db)
 
 chat_history = []
 
