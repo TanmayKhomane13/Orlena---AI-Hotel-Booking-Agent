@@ -24,8 +24,9 @@ from prompts import (
     ReAct_Prompt_Template
 )
 
-from helpers import (
-    display_retrieved_chunks
+from rag_helpers import (
+    display_retrieved_chunks,
+    decompose_query_single_step
 )
 # --------------------------------------
 
@@ -127,19 +128,41 @@ chat_history = []
 def generate_rag_answer(question: str):
     """Retrieve hotel information and generate a grounded answer."""
     rag_start = time.perf_counter()
-    # 1. Retrieving Chunks
+
+    # 1. Query Decomposition
     yield {
         "type": "activity",
         "stage": "retrieving",
         "status": "pending",
-        "title": "Retrieving relevant chunks......"
+        "title": "Decomposing query and retrieving relevant chunks...."
     }
 
     retrieval_start = time.perf_counter()
-    retrieved_docs = vector_db.similarity_search(
+
+    sub_queries = decompose_query_single_step(
         question,
-        k=10
+        genLLM_tokenizer,
+        generator
     )
+
+    print(f"Original Query: {question}")
+    print(f"Generated Sub-Queries: {sub_queries}")
+
+    # 2. Retrieve Documents for each Sub-Query
+    retrieved_docs = []
+
+    for sub_query in sub_queries:
+        results = vector_db.similarity_search(
+            sub_query,
+            k = 10
+        )
+        retrieved_docs.extend(results)
+
+    # 3. Deduplicate Retrieved Documents
+    retrieved_docs = list({
+        doc.page_content: doc for doc in retrieved_docs
+    }.values())
+    
     retrieval_time = time.perf_counter() - retrieval_start
 
     display_retrieved_chunks(retrieved_docs)
@@ -150,6 +173,7 @@ def generate_rag_answer(question: str):
         "status": "done"
     }
 
+    # 4. Prepare context
     context = "\n\n".join(
         doc.page_content for doc in retrieved_docs
     )
@@ -162,19 +186,6 @@ def generate_rag_answer(question: str):
     else:
         history_text = "None"
 
-    # 2. Response
-    yield {
-        "type": "activity",
-        "stage": "generating",
-        "status": "pending",
-        "title": "Generating response......."
-    }
-    yield {
-        "type": "activity",
-        "stage": "generating",
-        "status": "done"
-    }
-
     if not context.strip():
         yield {
             "type": "response",
@@ -183,10 +194,19 @@ def generate_rag_answer(question: str):
         }
         return
 
+    # 5. Generate response
+    yield {
+        "type": "activity",
+        "stage": "generating",
+        "status": "pending",
+        "title": "Generating response..."
+    }
+
     prompt_start = time.perf_counter()
+
     prompt = RAG_PROMPT_TEMPLATE.format(
-        retrieved_context=context,
-        user_question=question,
+        retrieved_context = context,
+        user_question = question,
         history_text = history_text
     )
 
@@ -196,11 +216,17 @@ def generate_rag_answer(question: str):
 
     formatted_prompt = genLLM_tokenizer.apply_chat_template(
         messages,
-        tokenize=False,
-        add_generation_prompt=True
+        tokenize = False,
+        add_generation_prompt = True
     )
 
     prompt_time = time.perf_counter() - prompt_start
+
+    yield {
+        "type": "activity",
+        "stage": "generating",
+        "status": "done"
+    }
 
     generation_start = time.perf_counter()
     response = generator(formatted_prompt)
@@ -216,6 +242,7 @@ def generate_rag_answer(question: str):
     print(f"LLM Generation          : {generation_time:.4f} sec")
     print("---------------------------------")
     print(f"Total RAG Latency       : {total_time:.4f} sec")
+    print(f"Generated Sub-Queries    : {len(sub_queries)}")
     print(f"Retrieved Chunks        : {len(retrieved_docs)}")
     print("=================================\n")
 
