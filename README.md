@@ -10,7 +10,7 @@
 
 ## Overview
 
-**ORLENA** replaces rigid search filters and static booking pages with natural-language conversation. Users can ask open-ended questions about hotel policies and amenities, or run structured queries to filter properties by name, location, and star rating—all through a unified chat interface.
+<span style = "color: #ff6300; font-family: Tenor Sans"> **ORLENA** </span> replaces rigid search filters and static booking pages with natural-language conversation. Users can ask open-ended questions about hotel policies and amenities, or run structured queries to filter properties by name, location, and star rating—all through a unified chat interface.
 
 Under the hood, ORLENA routes each query through a fine-tuned intent classifier before dispatching it to either a **ChromaDB** vector store for unstructured PDF knowledge or a **SQLite** database via LLM tool calling. The current release is a **local MVP**, with live availability, dynamic pricing, and end-to-end booking planned next.
 
@@ -18,7 +18,8 @@ Under the hood, ORLENA routes each query through a fine-tuned intent classifier 
 
 - **LoRA Intent Routing:** Classifies incoming queries in real time using a fine-tuned `DistilBERT` model with PEFT LoRA adapters.
 - **Grounded RAG Pipeline:** Retrieves property profiles, policies, and room descriptions from PDF knowledge bases indexed in `ChromaDB`.
-- **Structured SQLite Discovery:** Extracts query arguments and executes `SQLite` lookups to filter hotels by name, city/location, and star rating.
+- **Structured SQLite Discovery:** Extracts query arguments and runs SQLite lookups over seeded hotel and room-type data to filter hotels by name, city, and star rating, and to check room availability and pricing for given dates.
+- **Human-in-the-Loop Booking:** Requires explicit user confirmation before finalizing a booking, with transactional SQLite updates to create the reservation and adjust room inventory only after approval.
 - **Local LLM Reasoning:** Runs `Qwen2.5-3B-Instruct` locally for tool selection, argument extraction, and natural-language response generation.
 - **Live Stage Tracking:** Displays intermediate pipeline stages inside the `Gradio` UI as each query is processed.
 
@@ -152,7 +153,7 @@ To establish a quantitative baseline before LoRA fine-tuning `Qwen2.5-3B-Instruc
 ### Dual-Store Retrieval
 
 - **ChromaDB (`Orlena_KB/`):** Stores vector embeddings chunked from hotel PDFs in `data/Hotel_PDFs/` for semantic search over unstructured descriptions.
-- **SQLite (`schema.sql`, `seed_db.py`):** Stores relational hotel and room-type records for deterministic filtering and future booking/inventory workflows.
+- **SQLite (`schema.sql`, `seed_db.py`):** Stores seeded hotel, room-type, inventory, and pricing records for deterministic filtering, availability checks, and confirmed bookings.
 
 ## RAG Architecture & Optimization
 
