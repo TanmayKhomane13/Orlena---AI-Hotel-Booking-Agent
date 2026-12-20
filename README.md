@@ -153,6 +153,32 @@ To establish a quantitative baseline before LoRA fine-tuning `Qwen2.5-3B-Instruc
 - **ChromaDB (`Orlena_KB/`):** Stores vector embeddings chunked from hotel PDFs in `data/Hotel_PDFs/` for semantic search over unstructured descriptions.
 - **SQLite (`schema.sql`, `seed_db.py`):** Stores relational hotel and room-type records for deterministic filtering and future booking/inventory workflows.
 
+## RAG Architecture & Optimization
+
+> [!TIP]
+> **Query Decomposition**
+>
+> ORLENA uses LLM-based query decomposition to break complex user queries into smaller, independent sub-queries. Each sub-query is processed through ChromaDB retrieval, and the results are merged and deduplicated before being passed to the LLM for answer generation.
+
+**Workflow:**
+1. The original user query is passed to Qwen2.5-3B-Instruct for decomposition.
+2. The model generates 2–4 independent sub-queries in JSON format.
+3. Each sub-query is independently searched against the ChromaDB knowledge base using similarity search.
+4. Retrieved documents are merged and duplicate chunks are removed using their page content.
+5. The combined context is passed to the existing RAG prompt for final answer generation.
+
+**Example:**
+
+Original query:
+
+> For The Taj Mahal Palace, Mumbai, what are the standard check-in and check-out timings, and what is the cancellation policy?
+
+Decomposed queries:
+- What are the check-in and check-out times at The Taj Mahal Palace?
+- What cancellation policy does The Taj Mahal Palace have?
+
+**Current Status:** Implemented and tested with compound hotel queries across multiple hotels.
+
 ## Tech Stack
 
 <div align="center">
