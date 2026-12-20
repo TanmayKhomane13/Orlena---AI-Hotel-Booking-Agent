@@ -59,11 +59,12 @@ flowchart TD
     User["User Query (Gradio UI)"] --> Router["Intent Classifier (DistilBERT + LoRA)"]
 
     Router -->|GENERAL| General["Direct Response (Orlena GenLLM)"]
-    Router -->|RAG_QUERY| Retriever["Semantic Retrieval (ChromaDB)"]
+    Router -->|RAG_QUERY| Decompose["Query Decomposition (Orlena GenLLM)"]
     Router -->|TOOL_CALLING| Agent["Custom ReAct Agent (Python Orchestration)"]
     Router -->|OUT_OF_SCOPE| Redirect["Polite Redirection"]
 
-    Retriever --> RagLLM["Grounded Response (Orlena GenLLM)"]
+    Decompose -->|Independent Sub-Queries| Retriever["Semantic Retrieval (ChromaDB)"]
+    Retriever -->|Retrieved & Deduplicated Chunks| RagLLM["Grounded Response (Orlena GenLLM)"]
 
     Agent --> Decision["LLM Decision (Orlena GenLLM)"]
     Decision --> Action{"Next Action"}
@@ -160,13 +161,6 @@ To establish a quantitative baseline before LoRA fine-tuning `Qwen2.5-3B-Instruc
 >
 > ORLENA uses LLM-based query decomposition to break complex user queries into smaller, independent sub-queries. Each sub-query is processed through ChromaDB retrieval, and the results are merged and deduplicated before being passed to the LLM for answer generation.
 
-**Workflow:**
-1. The original user query is passed to Qwen2.5-3B-Instruct for decomposition.
-2. The model generates 2–4 independent sub-queries in JSON format.
-3. Each sub-query is independently searched against the ChromaDB knowledge base using similarity search.
-4. Retrieved documents are merged and duplicate chunks are removed using their page content.
-5. The combined context is passed to the existing RAG prompt for final answer generation.
-
 **Example:**
 
 Original query:
@@ -251,6 +245,7 @@ Orlena---AI-Hotel-Booking-Agent/
 ├── database.py                           # SQLite connection and schema initialization
 ├── orlena.py                             # Core AI pipeline and agent routing
 ├── prompts.py                            # LLM system and tool prompt templates
+├── rag_helpers.py                        # Helper functions for RAG
 ├── schema.sql                            # Relational database schema
 ├── seed_db.py                            # Demo hotel and room-type seeding script
 ├── tools.py                              # Structured SQLite & RAG tool definitions
