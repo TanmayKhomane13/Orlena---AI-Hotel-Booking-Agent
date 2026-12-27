@@ -51,6 +51,24 @@ Under the hood, ORLENA routes each query through a fine-tuned intent classifier 
   <img src="screenshots/multi-tool-execution-2.png" width="100%" />
 </p>
 
+### 3. Human-in-the-Loop Booking
+**Test Query:**
+
+> Book 1 Deluxe room at Marquito's Guest House from December 15 to December 16, 2026.
+
+<p align="center">
+  <img src="screenshots/hitl_1.png" width="100%" />
+</p>
+
+<p align="center">
+  <img src="screenshots/hitl_2.png" width="100%" />
+</p>
+
+<p align="center">
+  <img src="screenshots/hitl_3.png" width="100%" />
+</p>
+
+
 ## System Architecture
 
 ORLENA decouples query routing, unstructured document retrieval, and relational database queries into a modular local pipeline:
@@ -93,6 +111,16 @@ flowchart TD
         PDFs["Hotel PDFs"] -->|Ingestion & Embeddings| Chroma["ChromaDB"]
         Schema["Schema & Seed Data"] -->|Relational Records| SQLite
     end
+
+    %% Branding Styling
+    classDef dark fill:#151515,stroke:#ff6300,stroke-width:2px,color:#ffffff;
+    classDef accent fill:#ff6300,stroke:#151515,stroke-width:2px,color:#000000;
+
+    class User,Router,Decompose,Retriever,Agent,Decision,Action,Tools,Confirmation,SQLite,Chroma,PDFs,Schema dark;
+    class General,RagLLM,Final,Clarify,Redirect,Booking,Observation,UI accent;
+
+    style Stores fill:#151515,stroke:#ff6300,stroke-width:2px,color:#ffffff
+    linkStyle default stroke:#ff6300,stroke-width:2px
 ```
 
 ## Evaluation Benchmarks
