@@ -314,22 +314,37 @@ Orlena---AI-Hotel-Booking-Agent/
    pip install -r requirements.txt
    ```
 
-4. **Verify local model paths**
+4. **Models**
+    The models required to run ORLENA are hosted on Hugging Face.
+
+    **[Download Models from Hugging Face](https://huggingface.co/TanmayKhomane13/Orlena/tree/main)**
+
+    Download the model files and place them inside the `models/` directory in the project root.
+
+    Ensure the directory structure matches the following:
+
+    ```text
+    models/
+    ├── Orlena_Intent_Router_Lora/
+    └── Orlena_GenLLM_v2/
+    ```
+
+5. **Verify local model paths**
 
    Ensure the base model and LoRA adapter paths in `orlena.py` point to your local directories inside `models/`.
 
-5. **Initialize and seed the SQLite database**
+6. **Initialize and seed the SQLite database**
 
    ```bash
    python database.py
    python seed_db.py
    ```
 
-6. **Build the ChromaDB knowledge base**
+7. **Build the ChromaDB knowledge base**
 
    Run `notebooks/hotel_document_ingestion.ipynb` to chunk the PDFs in `data/Hotel_PDFs/`, generate embeddings, and persist the vector store in `Orlena_KB/`.
 
-7. **Launch ORLENA**
+8. **Launch ORLENA**
 
    ```bash
    python app.py
